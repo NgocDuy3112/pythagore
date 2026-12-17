@@ -30,9 +30,13 @@ export function LoginPage() {
       await login(userName.trim(), password)
       navigate(from, { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError && err.status === 401
-        ? 'Sai tên đăng nhập hoặc mật khẩu'
-        : 'Không kết nối được máy chủ')
+      if (err instanceof ApiError && err.status === 423) {
+        setError(err.serverMessage ?? 'Tài khoản đã bị khoá')
+      } else if (err instanceof ApiError && err.status === 401) {
+        setError('Sai tên đăng nhập hoặc mật khẩu')
+      } else {
+        setError('Không kết nối được máy chủ')
+      }
     } finally {
       setSubmitting(false)
     }

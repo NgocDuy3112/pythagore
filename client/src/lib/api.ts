@@ -18,10 +18,12 @@ export function setAccessToken(token: string | null): void {
 
 export class ApiError extends Error {
   readonly status: number
+  readonly serverMessage?: string
 
-  constructor(status: number, message?: string) {
-    super(message ?? `HTTP ${status}`)
+  constructor(status: number, serverMessage?: string) {
+    super(serverMessage ?? `HTTP ${status}`)
     this.status = status
+    this.serverMessage = serverMessage
   }
 }
 
@@ -56,7 +58,14 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   }
 
   if (!res.ok) {
-    throw new ApiError(res.status)
+    let serverMessage: string | undefined
+    try {
+      const body = (await res.json()) as { error?: string; title?: string; detail?: string }
+      serverMessage = body?.error ?? body?.title ?? body?.detail
+    } catch {
+      // body không phải JSON — bỏ qua
+    }
+    throw new ApiError(res.status, serverMessage)
   }
   if (res.status === 204) return undefined as T
   return (await res.json()) as T

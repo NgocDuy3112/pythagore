@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './auth/AuthContext'
 import { Shell } from './components/Shell'
 import { DashboardPage } from './pages/DashboardPage'
+import { AdminUsersPage } from './pages/AdminUsersPage'
 import { LoginPage } from './pages/LoginPage'
 
 export default function App() {
@@ -36,7 +37,7 @@ export default function App() {
           path="/admin"
           element={
             <ProtectedRoute roles={['Admin']}>
-              <DashboardPage />
+              <AdminUsersPage />
             </ProtectedRoute>
           }
         />

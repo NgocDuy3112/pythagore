@@ -63,10 +63,14 @@ cd client && npm run build      # tsc + vite build
 │   ├── Pythagore.Judge/          # worker chấm bài (Docker sandbox — Phase 5)
 │   └── Pythagore.Tests/          # xUnit
 ├── client/                 # Vite + React + TS — auth, route guard theo role
+├── tools/
+│   ├── judge-image/Dockerfile   # image chấm bài: g++ + fpc + python3
+│   └── judge-spike.sh           # spike Phase 1 — chứng minh 16/16 verdict (tham khảo Phase 5)
 └── docs/                   # spec (local, không commit — xem .gitignore)
 ```
 
 ## Trạng thái
 
 - ✅ **Phase 0** — scaffold, compose, JWT + refresh cookie, 3 role, seed admin
-- ⬜ Phase 1–6 — xem `PLAN.md` (local) và `docs/*.md` (local)
+- ✅ **Phase 1** — quản lý tài khoản (tạo/sửa/đổi mật khẩu/khoá, luật self-lock & last-admin), policy RBAC (`AdminOnly`/`TeacherOrAdmin`), **spike judge 16/16 verdict** (`tools/judge-spike.sh`)
+- ⬜ Phase 2–6 — xem `PLAN.md` (local) và `docs/*.md` (local)

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Pythagore.BuildingBlocks;
 
 namespace Pythagore.Module.Identity;
 
@@ -24,9 +25,17 @@ public static class IdentityModuleRegistration
                 options.Password.RequireNonAlphanumeric = true;
             })
             .AddRoles<IdentityRole>()
+            .AddDefaultTokenProviders() // cần cho GeneratePasswordResetTokenAsync
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
 
         services.AddSingleton<ITokenService, TokenService>();
+
+        // Policy RBAC — toàn bộ endpoint module khác sẽ xài tên này
+        services.AddAuthorization(options =>
+        {
+            options.AddPolicy(Policies.AdminOnly, policy => policy.RequireRole(Roles.Admin));
+            options.AddPolicy(Policies.TeacherOrAdmin, policy => policy.RequireRole(Roles.Teacher, Roles.Admin));
+        });
 
         return services;
     }

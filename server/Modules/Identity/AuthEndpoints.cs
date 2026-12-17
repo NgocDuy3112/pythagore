@@ -39,7 +39,13 @@ public static class AuthEndpoints
             return Results.Unauthorized();
 
         var user = await users.FindByNameAsync(body.UserName);
-        if (user is null || !await users.CheckPasswordAsync(user, body.Password))
+        if (user is null)
+            return Results.Unauthorized();
+
+        if (await users.IsLockedOutAsync(user))
+            return Results.Problem(title: "Tài khoản đã bị khoá", statusCode: StatusCodes.Status423Locked);
+
+        if (!await users.CheckPasswordAsync(user, body.Password))
             return Results.Unauthorized(); // 401 chung — không lộ tài khoản tồn tại
 
         return await IssueSessionAsync(user, users, tokens, db, jwt.Value, http);

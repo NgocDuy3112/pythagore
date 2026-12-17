@@ -43,3 +43,4 @@ docs/
 Thumbs.db
 *.log
 data/
+tools/.spike-*/
