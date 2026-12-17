@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -7,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace Pythagore.Module.Identity;
+
+public record RegisterRequest(string Email, string Password, string? DisplayName);
 
 public record LoginRequest(string UserName, string Password);
 public record AuthResponse(string AccessToken, int ExpiresIn);
@@ -20,7 +23,8 @@ public static class AuthEndpoints
     public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder app)
     {
         var auth = app.MapGroup("/api/auth");
-        auth.MapPost("/login", Login).AllowAnonymous();
+        auth.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting("login");
+        auth.MapPost("/register", Register).AllowAnonymous().RequireRateLimiting("register");
         auth.MapPost("/refresh", Refresh).AllowAnonymous();
         auth.MapPost("/logout", Logout).AllowAnonymous();
         auth.MapGet("/me", Me).RequireAuthorization();
@@ -49,6 +53,30 @@ public static class AuthEndpoints
             return Results.Unauthorized();
 
         return await IssueSessionAsync(user, users, tokens, db, jwt.Value, http);
+    }
+
+    private static async Task<IResult> Register(RegisterRequest body, UserManager<ApplicationUser> users)
+    {
+        var email = body.Email?.Trim() ?? "";
+        if (!new EmailAddressAttribute().IsValid(email))
+            return Results.BadRequest(new { error = "Email không hợp lệ" });
+
+        if (await users.FindByNameAsync(email) is not null)
+            return Results.BadRequest(new { error = "Email đã được đăng ký" });
+
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            DisplayName = string.IsNullOrWhiteSpace(body.DisplayName) ? email.Split('@')[0] : body.DisplayName.Trim()
+        };
+
+        var created = await users.CreateAsync(user, body.Password);
+        if (!created.Succeeded)
+            return Results.BadRequest(new { error = string.Join("; ", created.Errors.Select(e => e.Description)) });
+
+        await users.AddToRoleAsync(user, Roles.Student);
+        return Results.Created("/api/auth/register", new { user.Id });
     }
 
     private static async Task<IResult> Refresh(

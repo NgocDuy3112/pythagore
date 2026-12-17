@@ -207,3 +207,96 @@ public class AuthFlowTests : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }
+
+public class RegistrationTests : IClassFixture<ApiFactory>
+{
+    private readonly ApiFactory _factory;
+
+    public RegistrationTests(ApiFactory factory) => _factory = factory;
+
+    private static async Task<string> ReadToken(HttpResponseMessage response)
+    {
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return doc.RootElement.GetProperty("accessToken").GetString()!;
+    }
+
+    private static async Task<JsonElement> ReadBody(HttpResponseMessage response) =>
+        JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
+
+    private static string UniqueEmail() => $"{Guid.NewGuid():N}@test.local";
+
+    [Fact]
+    public async Task Student_can_self_register_and_login()
+    {
+        var client = _factory.CreateClient();
+        var email = UniqueEmail();
+
+        var register = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email,
+            password = "Sv@12345",
+            displayName = "Học sinh mới"
+        });
+        Assert.Equal(HttpStatusCode.Created, register.StatusCode);
+
+        var login = await client.PostAsJsonAsync("/api/auth/login", new { userName = email, password = "Sv@12345" });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await ReadToken(login));
+        var body = await ReadBody(await client.GetAsync("/api/auth/me"));
+        var roles = body.GetProperty("roles").EnumerateArray().Select(r => r.GetString()).ToArray();
+
+        Assert.Contains("Student", roles);
+        Assert.DoesNotContain("Admin", roles);
+        Assert.DoesNotContain("Teacher", roles);
+        Assert.Equal("Học sinh mới", body.GetProperty("displayName").GetString());
+    }
+
+    [Fact]
+    public async Task Register_ignores_roles_in_payload()
+    {
+        var client = _factory.CreateClient();
+        var email = UniqueEmail();
+
+        var register = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email,
+            password = "Sv@12345",
+            roles = new[] { "Admin", "Teacher" }
+        });
+        Assert.Equal(HttpStatusCode.Created, register.StatusCode);
+
+        var login = await client.PostAsJsonAsync("/api/auth/login", new { userName = email, password = "Sv@12345" });
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await ReadToken(login));
+        var body = await ReadBody(await client.GetAsync("/api/auth/me"));
+        var roles = body.GetProperty("roles").EnumerateArray().Select(r => r.GetString()).ToArray();
+
+        Assert.Equal(new[] { "Student" }, roles);
+    }
+
+    [Fact]
+    public async Task Register_with_invalid_email_returns_400()
+    {
+        var client = _factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = "khong-phai-email",
+            password = "Sv@12345"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_duplicate_email_returns_400()
+    {
+        var client = _factory.CreateClient();
+        var email = UniqueEmail();
+
+        var first = await client.PostAsJsonAsync("/api/auth/register", new { email, password = "Sv@12345" });
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+
+        var second = await client.PostAsJsonAsync("/api/auth/register", new { email, password = "Sv@12345" });
+        Assert.Equal(HttpStatusCode.BadRequest, second.StatusCode);
+    }
+}
