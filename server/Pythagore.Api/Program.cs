@@ -9,6 +9,7 @@ using Pythagore.Api;
 using Pythagore.BuildingBlocks;
 using Pythagore.Module.Documents;
 using Pythagore.Module.Identity;
+using Pythagore.Module.QuestionBank;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -63,6 +64,7 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddDocumentsModule(builder.Configuration);
+builder.Services.AddQuestionBankModule(builder.Configuration);
 builder.Services.AddSingleton<IFileStore, LocalFileStore>();
 
 var app = builder.Build();
@@ -83,6 +85,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapIdentityEndpoints();
 app.MapUserAdminEndpoints();
 app.MapDocumentEndpoints();
+app.MapQuestionEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {

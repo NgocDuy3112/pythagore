@@ -4,6 +4,7 @@ import { Shell } from './components/Shell'
 import { DashboardPage } from './pages/DashboardPage'
 import { AdminUsersPage } from './pages/AdminUsersPage'
 import { DocumentsPage } from './pages/DocumentsPage'
+import { QuestionsPage } from './pages/QuestionsPage'
 import { LoginPage } from './pages/LoginPage'
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
       >
         <Route path="/" element={<DashboardPage />} />
         <Route path="/documents" element={<DocumentsPage />} />
+        <Route path="/questions" element={<QuestionsPage />} />
         <Route
           path="/teacher"
           element={

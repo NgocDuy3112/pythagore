@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthContext'
 
 const NAV: { to: string; label: string; roles: string[] }[] = [
   { to: '/documents', label: 'Tài liệu', roles: ['Teacher', 'Admin', 'Student'] },
+  { to: '/questions', label: 'Câu hỏi', roles: ['Teacher', 'Admin', 'Student'] },
   { to: '/teacher', label: 'Giáo viên', roles: ['Teacher', 'Admin'] },
   { to: '/student', label: 'Học sinh', roles: ['Student', 'Admin'] },
   { to: '/admin', label: 'Quản trị', roles: ['Admin'] },

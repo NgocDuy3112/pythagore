@@ -1,4 +1,4 @@
-namespace Pythagore.Module.Identity;
+namespace Pythagore.BuildingBlocks;
 
 public static class Roles
 {
