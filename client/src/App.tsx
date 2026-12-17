@@ -3,6 +3,7 @@ import { ProtectedRoute } from './auth/AuthContext'
 import { Shell } from './components/Shell'
 import { DashboardPage } from './pages/DashboardPage'
 import { AdminUsersPage } from './pages/AdminUsersPage'
+import { DocumentsPage } from './pages/DocumentsPage'
 import { LoginPage } from './pages/LoginPage'
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
         }
       >
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/documents" element={<DocumentsPage />} />
         <Route
           path="/teacher"
           element={

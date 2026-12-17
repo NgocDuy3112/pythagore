@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Pythagore.Api;
+using Pythagore.BuildingBlocks;
+using Pythagore.Module.Documents;
 using Pythagore.Module.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -59,6 +62,8 @@ builder.Services.AddRateLimiter(options =>
 });
 
 builder.Services.AddIdentityModule(builder.Configuration);
+builder.Services.AddDocumentsModule(builder.Configuration);
+builder.Services.AddSingleton<IFileStore, LocalFileStore>();
 
 var app = builder.Build();
 
@@ -77,13 +82,29 @@ app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapIdentityEndpoints();
 app.MapUserAdminEndpoints();
+app.MapDocumentEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Startup");
-    var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
-    if (db.Database.IsRelational())
-        await db.Database.MigrateAsync();
+
+    var contextTypes = AppDomain.CurrentDomain.GetAssemblies()
+        .Where(assembly => !assembly.IsDynamic)
+        .SelectMany(assembly =>
+        {
+            try { return assembly.GetTypes(); }
+            catch { return Type.EmptyTypes; }
+        })
+        .Where(type => type.IsSubclassOf(typeof(DbContext)) && !type.IsAbstract);
+
+    foreach (var contextType in contextTypes)
+    {
+        if (scope.ServiceProvider.GetService(contextType) is not DbContext context)
+            continue;
+        if (context.Database.IsRelational())
+            await context.Database.MigrateAsync();
+    }
+
     await SeedData.InitializeAsync(scope.ServiceProvider, logger);
 }
 

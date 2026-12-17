@@ -42,7 +42,7 @@ cd client && npm install && npm run dev             # → http://localhost:5173
 ## Test
 
 ```bash
-cd server && dotnet test        # 18 tests: unit (token, luật admin) + tích hợp luồng auth (WebApplicationFactory)
+cd server && dotnet test        # 42 tests: unit + tích hợp luồng auth & tài liệu
 cd client && npm run build      # tsc + vite build
 ```
 
@@ -73,4 +73,5 @@ cd client && npm run build      # tsc + vite build
 
 - ✅ **Phase 0** — scaffold, compose, JWT + refresh cookie, 3 role, seed admin
 - ✅ **Phase 1** — quản lý tài khoản (tạo/sửa/đổi mật khẩu/khoá, luật self-lock & last-admin), policy RBAC (`AdminOnly`/`TeacherOrAdmin`), **spike judge 16/16 verdict** (`tools/judge-spike.sh`)
+- ✅ **Phase 2** — kho tài liệu: upload (50MB, allowlist), folder/tag, phân quyền Public/Owner, xem trước PDF/ảnh qua blob, storage volume trên compose
 - ⬜ Phase 2–6 — xem `PLAN.md` (local) và `docs/*.md` (local)

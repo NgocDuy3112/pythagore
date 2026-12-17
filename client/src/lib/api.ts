@@ -39,15 +39,16 @@ async function tryRefresh(): Promise<boolean> {
   }
 }
 
-export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function authenticatedFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const isForm = init.body instanceof FormData
   const doFetch = () =>
     fetch(path, {
-      ...options,
+      ...init,
       credentials: 'include',
       headers: {
-        'Content-Type': 'application/json',
+        ...(isForm ? {} : { 'Content-Type': 'application/json' }),
         ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-        ...options.headers,
+        ...init.headers,
       },
     })
 
@@ -55,6 +56,11 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   if (res.status === 401 && (await tryRefresh())) {
     res = await doFetch()
   }
+  return res
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const res = await authenticatedFetch(path, options)
 
   if (!res.ok) {
     let serverMessage: string | undefined
@@ -62,9 +68,16 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       const body = (await res.json()) as { error?: string; title?: string; detail?: string }
       serverMessage = body?.error ?? body?.title ?? body?.detail
     } catch {
+      // body không phải JSON
     }
     throw new ApiError(res.status, serverMessage)
   }
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
+}
+
+export async function apiBlob(path: string, options: RequestInit = {}): Promise<Blob> {
+  const res = await authenticatedFetch(path, options)
+  if (!res.ok) throw new ApiError(res.status)
+  return res.blob()
 }
