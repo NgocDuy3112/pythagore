@@ -1,0 +1,47 @@
+import { Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from './auth/AuthContext'
+import { Shell } from './components/Shell'
+import { DashboardPage } from './pages/DashboardPage'
+import { LoginPage } from './pages/LoginPage'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        element={
+          <ProtectedRoute>
+            <Shell />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/" element={<DashboardPage />} />
+        <Route
+          path="/teacher"
+          element={
+            <ProtectedRoute roles={['Teacher', 'Admin']}>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student"
+          element={
+            <ProtectedRoute roles={['Student', 'Admin']}>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute roles={['Admin']}>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+      </Route>
+      <Route path="*" element={<div className="p-8 text-center text-slate-500">404 — Không tìm thấy trang</div>} />
+    </Routes>
+  )
+}

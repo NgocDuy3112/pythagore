@@ -1,0 +1,72 @@
+# ◆ Pythagore
+
+Nền tảng thi & ôn tập Toán — đăng nhập phân quyền, kho tài liệu, ngân hàng câu hỏi
+(KaTeX), phòng thi, Daily Challenge / Thi thử, và trình chấm bài code
+(Python/C++/Pascal, verdict AC/WA/TLE/MLE/RE/CE).
+
+**Stack:** ASP.NET Core 10 (modular monolith, project-per-module) · React 19 + Vite +
+TypeScript + Tailwind · PostgreSQL · Judge = worker riêng + Docker sandbox.
+
+## Chạy nhanh (Docker / Podman)
+
+```bash
+docker compose up --build      # hoặc: podman compose up --build
+```
+
+| Service | URL |
+|---|---|
+| Web app | http://localhost:8088 |
+| API (Swagger) | http://localhost:8080/swagger |
+| Postgres | localhost:5432 *(nội bộ compose)* |
+
+**Tài khoản demo** (seed tự động — đổi qua env `Seed:*Password` ở môi trường thật):
+
+| User | Password | Role |
+|---|---|---|
+| `admin` | `Admin@123` | Admin |
+| `teacher` | `Teacher@123` | Giáo viên |
+| `student` | `Student@123` | Học sinh |
+
+Env production: `JWT_SECRET` (≥32 ký tự), `SEED_ADMIN_PASSWORD`, `SEED_TEACHER_PASSWORD`, `SEED_STUDENT_PASSWORD`.
+
+## Dev local
+
+```bash
+# Backend (cần Postgres local, db "pythagore")
+cd server && dotnet run --project Pythagore.Api     # → http://localhost:5238
+
+# Frontend (tách process, proxy /api sang backend)
+cd client && npm install && npm run dev             # → http://localhost:5173
+```
+
+## Test
+
+```bash
+cd server && dotnet test        # xUnit — token, (sau này: chấm điểm, shuffle, verdict)
+cd client && npm run build      # tsc + vite build
+```
+
+## Cấu trúc
+
+```
+├── docker-compose.yml      # postgres + api + web(nginx)
+├── server/                 # .NET 10 — modular monolith
+│   ├── Pythagore.Api/            # host: DI, auth JWT, migration/seed khi startup
+│   ├── Pythagore.BuildingBlocks/ # contracts dùng chung (IFileStore…)
+│   ├── Modules/
+│   │   ├── Identity/             # auth, user/role, refresh token (Phase 0 ✅)
+│   │   ├── Documents/            # Phase 2
+│   │   ├── QuestionBank/         # Phase 3
+│   │   ├── Assessment/           # Phase 4 (phòng thi + engine attempt)
+│   │   ├── Challenge/            # Phase 4.5
+│   │   └── CodeTasks/            # Phase 5
+│   ├── Pythagore.Judge/          # worker chấm bài (Docker sandbox — Phase 5)
+│   └── Pythagore.Tests/          # xUnit
+├── client/                 # Vite + React + TS — auth, route guard theo role
+└── docs/                   # spec (local, không commit — xem .gitignore)
+```
+
+## Trạng thái
+
+- ✅ **Phase 0** — scaffold, compose, JWT + refresh cookie, 3 role, seed admin
+- ⬜ Phase 1–6 — xem `PLAN.md` (local) và `docs/*.md` (local)

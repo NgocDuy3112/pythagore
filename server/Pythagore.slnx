@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/Modules/" />
+  <Folder Name="/Modules/Assessment/">
+    <Project Path="Modules/Assessment/Pythagore.Module.Assessment.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Challenge/">
+    <Project Path="Modules/Challenge/Pythagore.Module.Challenge.csproj" />
+  </Folder>
+  <Folder Name="/Modules/CodeTasks/">
+    <Project Path="Modules/CodeTasks/Pythagore.Module.CodeTasks.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Documents/">
+    <Project Path="Modules/Documents/Pythagore.Module.Documents.csproj" />
+  </Folder>
+  <Folder Name="/Modules/Identity/">
+    <Project Path="Modules/Identity/Pythagore.Module.Identity.csproj" />
+  </Folder>
+  <Folder Name="/Modules/QuestionBank/">
+    <Project Path="Modules/QuestionBank/Pythagore.Module.QuestionBank.csproj" />
+  </Folder>
+  <Project Path="Pythagore.Api/Pythagore.Api.csproj" />
+  <Project Path="Pythagore.BuildingBlocks/Pythagore.BuildingBlocks.csproj" />
+  <Project Path="Pythagore.Judge/Pythagore.Judge.csproj" />
+  <Project Path="Pythagore.Tests/Pythagore.Tests.csproj" />
+</Solution>

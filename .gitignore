@@ -1,0 +1,45 @@
+# ========== .NET ==========
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+artifacts/
+publish/
+*.nupkg
+*.snupkg
+TestResults/
+coverage.cobertura.xml
+project.lock.json
+project.fragment.lock.json
+
+# ========== JS / TS ==========
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ========== Env & secrets ==========
+.env
+.env.*
+!.env.example
+
+# ========== Docs & Markdown ==========
+docs/
+*.md
+!README.md
+
+# ========== OS / misc ==========
+.DS_Store
+Thumbs.db
+*.log
+data/
