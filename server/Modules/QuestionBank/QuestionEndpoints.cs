@@ -172,7 +172,7 @@ public static class QuestionEndpoints
             Domain = Enum.Parse<QuestionDomain>(body.Domain),
             Statement = body.Statement.Trim(),
             Solution = string.IsNullOrWhiteSpace(body.Solution) ? null : body.Solution.Trim(),
-            CorrectValue = string.IsNullOrWhiteSpace(body.CorrectValue) ? null : body.CorrectValue,
+            CorrectValue = string.IsNullOrWhiteSpace(body.CorrectValue) ? null : body.CorrectValue.Trim(),
             Difficulty = Enum.TryParse<QuestionDifficulty>(body.Difficulty, out var d) && Enum.IsDefined(d)
                 ? d
                 : QuestionDifficulty.Easy,
@@ -228,7 +228,7 @@ public static class QuestionEndpoints
         question.Domain = Enum.Parse<QuestionDomain>(body.Domain);
         question.Statement = body.Statement.Trim();
         question.Solution = string.IsNullOrWhiteSpace(body.Solution) ? null : body.Solution.Trim();
-        question.CorrectValue = string.IsNullOrWhiteSpace(body.CorrectValue) ? null : body.CorrectValue;
+        question.CorrectValue = string.IsNullOrWhiteSpace(body.CorrectValue) ? null : body.CorrectValue.Trim();
         question.Difficulty = Enum.TryParse<QuestionDifficulty>(body.Difficulty, out var d) && Enum.IsDefined(d)
             ? d
             : QuestionDifficulty.Easy;

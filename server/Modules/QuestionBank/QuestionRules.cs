@@ -41,6 +41,12 @@ public static class QuestionRules
             return "Mảng kiến thức không hợp lệ";
         if (!Enum.TryParse<QuestionType>(draft.Type, out var type) || !Enum.IsDefined(type))
             return "Kiểu câu hỏi không hợp lệ";
+        if (!string.IsNullOrWhiteSpace(draft.Difficulty) &&
+            (!Enum.TryParse<QuestionDifficulty>(draft.Difficulty, out var difficulty) || !Enum.IsDefined(difficulty)))
+            return "Độ khó không hợp lệ";
+        if (!string.IsNullOrWhiteSpace(draft.Visibility) &&
+            (!Enum.TryParse<QuestionVisibility>(draft.Visibility, out var visibility) || !Enum.IsDefined(visibility)))
+            return "Hiển thị không hợp lệ";
 
         if (!string.IsNullOrWhiteSpace(draft.Solution) && draft.Solution.Length > 20000)
             return "Lời giải quá dài";
