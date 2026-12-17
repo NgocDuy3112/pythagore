@@ -66,8 +66,11 @@ using (var scope = app.Services.CreateScope())
 {
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Startup");
     var db = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
-    await db.Database.MigrateAsync();
+    if (db.Database.IsRelational())
+        await db.Database.MigrateAsync();
     await SeedData.InitializeAsync(scope.ServiceProvider, logger);
 }
 
 app.Run();
+
+public partial class Program { }

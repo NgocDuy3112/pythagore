@@ -46,7 +46,7 @@ public static class AuthEndpoints
             return Results.Problem(title: "Tài khoản đã bị khoá", statusCode: StatusCodes.Status423Locked);
 
         if (!await users.CheckPasswordAsync(user, body.Password))
-            return Results.Unauthorized(); // 401 chung — không lộ tài khoản tồn tại
+            return Results.Unauthorized();
 
         return await IssueSessionAsync(user, users, tokens, db, jwt.Value, http);
     }
@@ -71,7 +71,7 @@ public static class AuthEndpoints
         if (user is null)
             return Results.Unauthorized();
 
-        stored.RevokedAt = DateTime.UtcNow; // xoay token: 1 refresh token chỉ dùng 1 lần
+        stored.RevokedAt = DateTime.UtcNow;
         return await IssueSessionAsync(user, users, tokens, db, jwt.Value, http);
     }
 

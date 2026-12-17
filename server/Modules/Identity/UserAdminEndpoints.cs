@@ -22,7 +22,6 @@ public record ResetPasswordRequest(string Password);
 
 public record SetLockRequest(bool Locked);
 
-/// <summary>Quản lý tài khoản — chỉ Admin (policy AdminOnly).</summary>
 public static class UserAdminEndpoints
 {
     public static IEndpointRouteBuilder MapUserAdminEndpoints(this IEndpointRouteBuilder app)
@@ -189,7 +188,7 @@ public static class UserAdminEndpoints
         }
         else
         {
-            await users.SetLockoutEndDateAsync(user, null); // mở khoá
+            await users.SetLockoutEndDateAsync(user, null);
         }
 
         return Results.NoContent();

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Pythagore.Module.Identity;
 
-/// <summary>DbContext riêng của module Identity (biên giới data theo module).</summary>
 public class IdentityModuleDbContext(DbContextOptions<IdentityModuleDbContext> options)
     : IdentityDbContext<ApplicationUser>(options)
 {

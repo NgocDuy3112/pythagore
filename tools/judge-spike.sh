@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Spike judge — chứng minh sandbox Docker/Podman chấm AC/WA/TLE/MLE/RE/CE cho 3 ngôn ngữ.
-# Tham khảo cho Phase 5 (docs/judge.md) — KHÔNG phải code production.
 set -u
 
 IMAGE="pythagore-judge:spike"
@@ -22,7 +20,6 @@ fi
 PASS=0
 FAIL=0
 
-# source_for <lang> <case> — full source cho từng (ngôn ngữ, ca)
 source_for() {
   case "$1:$2" in
     cpp:AC)  echo '#include<iostream>
@@ -100,7 +97,6 @@ run_cmd_for() { case "$1" in cpp|pas) echo './main';; py) echo 'python3 main.py'
 run_case() {
   local lang=$1 case=$2
   local dir
-  # temp dir dưới repo (podman VM chỉ share /Users)
   dir=$(mktemp -d "$SCRIPT_DIR/.spike-XXXXXX")
   chmod 777 "$dir"
 
@@ -108,7 +104,6 @@ run_case() {
   printf '3 4\n' > "$dir/input"
   printf '7\n' > "$dir/expected"
 
-  # timeout mặc định SIGTERM → TLE=124; OOM-kill (SIGKILL từ kernel) → 137
   local inner="if $(compile_cmd_for "$lang"); then timeout ${TIME_LIMIT}s $(run_cmd_for "$lang") < input > out 2> err; echo RUN_EXIT:\$?; else echo COMPILE_FAILED; fi"
 
   local raw verdict

@@ -70,7 +70,6 @@ export function useAuth(): AuthContextValue {
   return ctx
 }
 
-/** Chặn route theo role — lớp tiện lợi; server luôn là nơi quyết định thật. */
 export function ProtectedRoute({ roles, children }: { roles?: string[]; children: ReactNode }) {
   const { user, loading } = useAuth()
   const location = useLocation()

@@ -42,7 +42,7 @@ cd client && npm install && npm run dev             # → http://localhost:5173
 ## Test
 
 ```bash
-cd server && dotnet test        # xUnit — token, (sau này: chấm điểm, shuffle, verdict)
+cd server && dotnet test        # 18 tests: unit (token, luật admin) + tích hợp luồng auth (WebApplicationFactory)
 cd client && npm run build      # tsc + vite build
 ```
 

@@ -52,7 +52,7 @@ public class TokenServiceTests
         var service = CreateService();
         var value = service.CreateRefreshTokenValue();
 
-        Assert.Equal(88, value.Length); // 64 bytes → base64
+        Assert.Equal(88, value.Length);
         Assert.Equal(service.HashRefreshToken(value), service.HashRefreshToken(value));
         Assert.NotEqual(service.HashRefreshToken(value), service.HashRefreshToken(service.CreateRefreshTokenValue()));
     }

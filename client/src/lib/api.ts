@@ -39,7 +39,6 @@ async function tryRefresh(): Promise<boolean> {
   }
 }
 
-/** Gọi API: tự带上 access token, tự refresh (cookie) khi 401 rồi thử lại 1 lần. */
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const doFetch = () =>
     fetch(path, {
@@ -63,7 +62,6 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       const body = (await res.json()) as { error?: string; title?: string; detail?: string }
       serverMessage = body?.error ?? body?.title ?? body?.detail
     } catch {
-      // body không phải JSON — bỏ qua
     }
     throw new ApiError(res.status, serverMessage)
   }

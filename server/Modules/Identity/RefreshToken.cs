@@ -1,6 +1,5 @@
 namespace Pythagore.Module.Identity;
 
-/// <summary>Refresh token — chỉ lưu SHA-256 hash, xoay (rotate) mỗi lần refresh.</summary>
 public class RefreshToken
 {
     public int Id { get; set; }

@@ -12,25 +12,26 @@ public static class IdentityModuleRegistration
     {
         services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
 
+        var connectionString = configuration.GetConnectionString("Pythagore") ?? "";
         services.AddDbContext<IdentityModuleDbContext>(options =>
-            options.UseNpgsql(
-                configuration.GetConnectionString("Pythagore"),
-                npg => npg.MigrationsHistoryTable("__migrations", "identity")));
+        {
+            if (connectionString.StartsWith("InMemory:", StringComparison.OrdinalIgnoreCase))
+                options.UseInMemoryDatabase(connectionString["InMemory:".Length..]);
+            else
+                options.UseNpgsql(connectionString, npg => npg.MigrationsHistoryTable("__migrations", "identity"));
+        });
 
-        // AddIdentityCore: chỉ UserManager/RoleManager, KHÔNG đăng ký cookie scheme
-        // (auth hoàn toàn qua JWT — xem Program.cs)
         services.AddIdentityCore<ApplicationUser>(options =>
             {
                 options.User.RequireUniqueEmail = false;
                 options.Password.RequireNonAlphanumeric = true;
             })
             .AddRoles<IdentityRole>()
-            .AddDefaultTokenProviders() // cần cho GeneratePasswordResetTokenAsync
+            .AddDefaultTokenProviders()
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
 
         services.AddSingleton<ITokenService, TokenService>();
 
-        // Policy RBAC — toàn bộ endpoint module khác sẽ xài tên này
         services.AddAuthorization(options =>
         {
             options.AddPolicy(Policies.AdminOnly, policy => policy.RequireRole(Roles.Admin));

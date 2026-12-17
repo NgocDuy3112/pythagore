@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Pythagore.Module.Identity;
 
-/// <summary>Seed idempotent: role + tài khoản demo cho 3 role (mật khẩu lấy từ config Seed:*).</summary>
 public static class SeedData
 {
     public static async Task InitializeAsync(IServiceProvider services, ILogger logger)
