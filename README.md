@@ -10,8 +10,11 @@ TypeScript + Tailwind · PostgreSQL · Judge = worker riêng + Docker sandbox.
 ## Chạy nhanh (Docker / Podman)
 
 ```bash
+cp .env.example .env     # sửa JWT_SECRET, mật khẩu seed (bản .env không commit)
 docker compose up --build      # hoặc: podman compose up --build
 ```
+
+> Lưu ý: nginx resolve IP của `api` lúc khởi động — sau khi rebuild/recreate container api, chạy thêm `docker compose restart web`.
 
 | Service | URL |
 |---|---|
@@ -27,7 +30,7 @@ docker compose up --build      # hoặc: podman compose up --build
 | `teacher` | `Teacher@123` | Giáo viên |
 | `student` | `Student@123` | Học sinh |
 
-Env production: `JWT_SECRET` (≥32 ký tự), `SEED_ADMIN_PASSWORD`, `SEED_TEACHER_PASSWORD`, `SEED_STUDENT_PASSWORD`.
+Env trong `.env` (bản thật, gitignore; `.env.example` là mẫu có commit): `JWT_SECRET` (≥32 ký tự), `SEED_*_PASSWORD`, `POSTGRES_PASSWORD`, `API_PORT`, `WEB_PORT`.
 
 ## Dev local
 
