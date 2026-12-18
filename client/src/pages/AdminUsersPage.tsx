@@ -161,7 +161,7 @@ export function AdminUsersPage() {
           placeholder="Tìm theo tên / email…"
           className="w-72 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
         />
-        <button className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">Tìm</button>
+        <button type="submit" className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">Tìm</button>
       </form>
 
       {showCreate && (
@@ -201,7 +201,7 @@ export function AdminUsersPage() {
             </div>
           </div>
           {formError && <p className="mt-3 text-sm text-red-600">{formError}</p>}
-          <button disabled={createMutation.isPending}
+          <button type="submit" disabled={createMutation.isPending}
             className="mt-4 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50">
             {createMutation.isPending ? 'Đang tạo…' : 'Tạo tài khoản'}
           </button>

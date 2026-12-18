@@ -44,3 +44,4 @@ Thumbs.db
 *.log
 data/
 tools/.spike-*/
+tools/ui-test/screenshots/
