@@ -131,7 +131,7 @@ public static class AuthEndpoints
             roles));
     }
 
-    private static async Task<IResult> IssueSessionAsync(
+    internal static async Task<IResult> IssueSessionAsync(
         ApplicationUser user,
         UserManager<ApplicationUser> users,
         ITokenService tokens,

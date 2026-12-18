@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
@@ -27,6 +27,13 @@ export function LoginPage() {
   const [displayName, setDisplayName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [providers, setProviders] = useState({ google: false, microsoft: false })
+
+  useEffect(() => {
+    api<{ google: boolean; microsoft: boolean }>('/api/auth/external-providers')
+      .then(setProviders)
+      .catch(() => setProviders({ google: false, microsoft: false }))
+  }, [])
 
   if (user) return <Navigate to="/" replace />
 
@@ -122,6 +129,36 @@ export function LoginPage() {
               >
                 {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
               </button>
+
+              {(providers.google || providers.microsoft) && (
+                <>
+                  <div className="my-3 flex items-center gap-2 text-xs text-slate-400">
+                    <div className="h-px flex-1 bg-slate-200" />
+                    hoặc
+                    <div className="h-px flex-1 bg-slate-200" />
+                  </div>
+                  <div className="flex gap-2">
+                    {providers.google && (
+                      <button
+                        type="button"
+                        onClick={() => { window.location.href = '/api/auth/external/google' }}
+                        className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50"
+                      >
+                        Google
+                      </button>
+                    )}
+                    {providers.microsoft && (
+                      <button
+                        type="button"
+                        onClick={() => { window.location.href = '/api/auth/external/microsoft' }}
+                        className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50"
+                      >
+                        Microsoft
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
             </form>
           ) : (
             <form onSubmit={handleRegister}>

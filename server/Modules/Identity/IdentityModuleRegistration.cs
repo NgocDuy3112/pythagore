@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -31,6 +32,42 @@ public static class IdentityModuleRegistration
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
 
         services.AddSingleton<ITokenService, TokenService>();
+
+        services.AddAuthentication()
+            .AddCookie(ExternalAuthEndpoints.ExternalCookieScheme, options =>
+            {
+                options.Cookie.Name = "__pythagore_external";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+            });
+
+        var googleClientId = configuration["Authentication:Google:ClientId"];
+        var googleClientSecret = configuration["Authentication:Google:ClientSecret"];
+        if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+        {
+            services.AddAuthentication().AddGoogle(options =>
+            {
+                options.ClientId = googleClientId;
+                options.ClientSecret = googleClientSecret;
+                options.SignInScheme = ExternalAuthEndpoints.ExternalCookieScheme;
+                options.CallbackPath = "/api/auth/callback/google";
+            });
+        }
+
+        var microsoftClientId = configuration["Authentication:Microsoft:ClientId"];
+        var microsoftClientSecret = configuration["Authentication:Microsoft:ClientSecret"];
+        if (!string.IsNullOrWhiteSpace(microsoftClientId) && !string.IsNullOrWhiteSpace(microsoftClientSecret))
+        {
+            services.AddAuthentication().AddMicrosoftAccount(options =>
+            {
+                options.ClientId = microsoftClientId;
+                options.ClientSecret = microsoftClientSecret;
+                options.SignInScheme = ExternalAuthEndpoints.ExternalCookieScheme;
+                options.CallbackPath = "/api/auth/callback/microsoft";
+            });
+        }
 
         services.AddAuthorization(options =>
         {

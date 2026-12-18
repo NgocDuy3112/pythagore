@@ -30,7 +30,21 @@ docker compose up --build      # hoặc: podman compose up --build
 | `teacher` | `Teacher@123` | Giáo viên |
 | `student` | `Student@123` | Học sinh |
 
-Env trong `.env` (bản thật, gitignore; `.env.example` là mẫu có commit): `JWT_SECRET` (≥32 ký tự), `SEED_*_PASSWORD`, `POSTGRES_PASSWORD`, `API_PORT`, `WEB_PORT`.
+Env trong `.env` (bản thật, gitignore; `.env.example` là mẫu có commit): `JWT_SECRET` (≥32 ký tự), `SEED_*_PASSWORD`, `POSTGRES_PASSWORD`, `API_PORT`, `WEB_PORT`, `AUTH_SPA_BASE_URL`, `GOOGLE_CLIENT_ID/SECRET`, `MICROSOFT_CLIENT_ID/SECRET`.
+
+### Đăng nhập Google / Microsoft (tài khoản cá nhân)
+
+Để trống `GOOGLE_*` / `MICROSOFT_*` = nút đăng nhập bị tắt (mặc định). Kích hoạt:
+
+1. **Google**: [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials) → tạo **OAuth client ID (Web application)** → Redirect URI:
+   - `http://localhost:8088/api/auth/callback/google` (compose)
+   - `http://localhost:5173/api/auth/callback/google` (dev local)
+2. **Microsoft**: [portal.azure.com](https://portal.azure.com) → App registrations → tạo mới với tài khoản **Personal Microsoft accounts** → Redirect URI (Web):
+   - `http://localhost:8088/api/auth/callback/microsoft`
+   - `http://localhost:5173/api/auth/callback/microsoft`
+3. Đi `GOOGLE_CLIENT_ID/SECRET`, `MICROSOFT_CLIENT_ID/SECRET` vào `.env` → `docker compose up -d api`
+
+Luồng: nút đăng nhập → `/api/auth/external/{provider}` → OAuth → callback → email đã verify → tìm/tạo tài khoản (**mới = role Student**) → mã 1 lần → SPA `/auth-callback` → JWT. Tài khoản cùng email đã có sẵn sẽ được **link** (không tạo trùng). **Prod bắt buộc HTTPS** (Phase 6) — provider không cho redirect `http://`.
 
 ## Dev local
 

@@ -83,6 +83,7 @@ app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapIdentityEndpoints();
+app.MapExternalAuthEndpoints();
 app.MapUserAdminEndpoints();
 app.MapDocumentEndpoints();
 app.MapQuestionEndpoints();

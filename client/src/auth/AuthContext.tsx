@@ -14,6 +14,7 @@ interface AuthContextValue {
   loading: boolean
   login: (userName: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  completeExternalLogin: (code: string) => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -57,8 +58,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const completeExternalLogin = useCallback(async (code: string) => {
+    const session = await api<AuthResponse>('/api/auth/external/exchange', {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    })
+    setAccessToken(session.accessToken)
+    setUser(await api<MeResponse>('/api/auth/me'))
+  }, [])
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, completeExternalLogin }}>
       {children}
     </AuthContext.Provider>
   )

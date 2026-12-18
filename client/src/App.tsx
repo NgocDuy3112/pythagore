@@ -6,11 +6,13 @@ import { AdminUsersPage } from './pages/AdminUsersPage'
 import { DocumentsPage } from './pages/DocumentsPage'
 import { QuestionsPage } from './pages/QuestionsPage'
 import { LoginPage } from './pages/LoginPage'
+import { AuthCallbackPage } from './pages/AuthCallbackPage'
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/auth-callback" element={<AuthCallbackPage />} />
       <Route
         element={
           <ProtectedRoute>
