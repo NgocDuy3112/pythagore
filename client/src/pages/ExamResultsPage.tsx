@@ -66,14 +66,14 @@ function answerText(question: AttemptDetail['questions'][number], value: string 
   return value
 }
 
-function correctText(question: AttemptDetail['questions'][number]): string {
+function correctText(question: AttemptDetail['questions'][number]): string | null {
   if (question.type === 'TrueFalse' && question.correctFlags) {
     return question.correctFlags
       .split('')
       .map((c, i) => `ý ${i + 1}: ${c === '1' ? 'Đúng' : 'Sai'}`)
       .join(' · ')
   }
-  return question.correctText ?? '—'
+  return question.correctText
 }
 
 function AttemptDetailPanel({ attemptId }: { attemptId: number }) {
@@ -106,7 +106,7 @@ function AttemptDetailPanel({ attemptId }: { attemptId: number }) {
                 question.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
               }`}
             >
-              {question.isCorrect ? '✓' : '✗'} {question.points ?? 0} điểm
+              {question.isCorrect ? '✓' : '✗'} {question.points} điểm
             </span>
           </div>
           <div className="mt-1 text-sm text-slate-800">
@@ -276,7 +276,7 @@ export function ExamResultsPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-right font-semibold">
-                        {attempt.status === 'Submitted' ? (attempt.score ?? 0) : '—'}
+                        {attempt.status === 'Submitted' ? attempt.score : '—'}
                       </td>
                       <td className="px-4 py-3 text-right text-slate-600">
                         {attempt.status === 'Submitted'

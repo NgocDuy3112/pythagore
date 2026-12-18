@@ -72,14 +72,14 @@ function answerText(question: StudentQuestion, value: string | null): string {
   return value
 }
 
-function correctText(question: StudentQuestion): string {
+function correctText(question: StudentQuestion): string | null {
   if (question.type === 'TrueFalse' && question.correctFlags) {
     return question.correctFlags
       .split('')
       .map((c, i) => `ý ${i + 1}: ${c === '1' ? 'Đúng' : 'Sai'}`)
       .join(' · ')
   }
-  return question.correctText ?? '—'
+  return question.correctText
 }
 
 function ResultView({ data }: { data: AttemptDto }) {
@@ -110,7 +110,7 @@ function ResultView({ data }: { data: AttemptDto }) {
       <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-6 text-center">
         <div className="text-sm font-medium text-indigo-600">{data.roomTitle}</div>
         <div className="mt-1 text-5xl font-bold text-indigo-700">
-          {data.score ?? 0}
+          {data.score}
           <span className="text-2xl font-medium text-indigo-400">/10</span>
         </div>
         <div className="mt-2 text-sm text-indigo-500">
@@ -139,7 +139,7 @@ function ResultView({ data }: { data: AttemptDto }) {
                     : 'bg-red-100 text-red-700'
                 }`}
               >
-                {question.isCorrect ? '✓ Đúng' : '✗ Sai'} · {question.points ?? 0} điểm
+                {question.isCorrect ? '✓ Đúng' : '✗ Sai'} · {question.points} điểm
               </span>
             </div>
             <div className="mt-2 text-sm text-slate-800">
