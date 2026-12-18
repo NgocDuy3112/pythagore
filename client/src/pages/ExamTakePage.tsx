@@ -199,6 +199,7 @@ export function ExamTakePage() {
 
   const answersRef = useRef(answers)
   const dirtyRef = useRef(dirty)
+  const dirtyKeysRef = useRef<Set<number>>(new Set())
   const dataRef = useRef(data)
   const autoSubmitArmedRef = useRef(false)
 
@@ -211,15 +212,20 @@ export function ExamTakePage() {
   const setDirtySafeFalse = () => {
     setDirty(false)
     dirtyRef.current = false
+    dirtyKeysRef.current.clear()
   }
 
   const flush = useCallback(async (): Promise<boolean> => {
     const attempt = dataRef.current
     if (!attempt || attempt.status !== 'InProgress') return true
+    const keys = [...dirtyKeysRef.current]
+    if (keys.length === 0) {
+      setDirtySafeFalse()
+      return true
+    }
+    const sent = keys.map((qid) => [qid, answersRef.current[qid] ?? ''] as const)
     const payload = {
-      answers: Object.entries(answersRef.current)
-        .filter(([, value]) => value !== '')
-        .map(([qid, value]) => ({ examQuestionId: Number(qid), value })),
+      answers: sent.map(([qid, value]) => ({ examQuestionId: qid, value })),
     }
     setSaving(true)
     try {
@@ -227,6 +233,10 @@ export function ExamTakePage() {
         method: 'PUT',
         body: JSON.stringify(payload),
       })
+      for (const [qid, value] of sent) {
+        if (answersRef.current[qid] === value) dirtyKeysRef.current.delete(qid)
+      }
+      if (dirtyKeysRef.current.size === 0) setDirtySafeFalse()
       setSavedAt(new Date().toLocaleTimeString('vi-VN'))
       setSaveError(null)
       return true
@@ -278,13 +288,16 @@ export function ExamTakePage() {
       event.preventDefault()
       const attempt = dataRef.current
       if (!attempt) return
+      const dirtyKeys = [...dirtyKeysRef.current]
+      if (dirtyKeys.length === 0) return
       void apiKeepalive(`/api/exams/attempts/${attempt.attemptId}/draft`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          answers: Object.entries(answersRef.current)
-            .filter(([, value]) => value !== '')
-            .map(([qid, value]) => ({ examQuestionId: Number(qid), value })),
+          answers: dirtyKeys.map((qid) => ({
+            examQuestionId: qid,
+            value: answersRef.current[qid] ?? '',
+          })),
         }),
       })
     }
@@ -351,6 +364,7 @@ export function ExamTakePage() {
   const answeredCount = Object.values(answers).filter((value) => value !== '').length
   const setAnswer = (examQuestionId: number, value: string) => {
     setAnswers((prev) => ({ ...prev, [examQuestionId]: value }))
+    dirtyKeysRef.current.add(examQuestionId)
     setDirty(true)
     setSaveError(null)
   }

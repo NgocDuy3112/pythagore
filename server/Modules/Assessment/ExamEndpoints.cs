@@ -600,9 +600,12 @@ public static class ExamEndpoints
             if (!snapshotByExamQuestion.TryGetValue(answer.ExamQuestionId, out var snapshot))
                 return Bad("Câu hỏi không thuộc phòng thi");
             var value = answer.Value ?? "";
-            var error = ExamRules.ValidateAnswerValue(snapshot.Type, value);
-            if (error is not null)
-                return Bad(error);
+            if (value.Length > 0)
+            {
+                var error = ExamRules.ValidateAnswerValue(snapshot.Type, value);
+                if (error is not null)
+                    return Bad(error);
+            }
             incoming[answer.ExamQuestionId] = value;
         }
 
@@ -612,6 +615,13 @@ public static class ExamEndpoints
 
         foreach (var (examQuestionId, value) in incoming)
         {
+            if (value.Length == 0)
+            {
+                if (existing.TryGetValue(examQuestionId, out var cleared))
+                    db.Answers.Remove(cleared);
+                continue;
+            }
+
             if (existing.TryGetValue(examQuestionId, out var stored))
             {
                 stored.Value = value;
@@ -627,11 +637,6 @@ public static class ExamEndpoints
                     UpdatedAt = now
                 });
             }
-        }
-        foreach (var (examQuestionId, stored) in existing)
-        {
-            if (!incoming.ContainsKey(examQuestionId))
-                db.Answers.Remove(stored);
         }
 
         await db.SaveChangesAsync(ct);

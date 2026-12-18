@@ -358,6 +358,25 @@ status, _, _ = req(op, "PUT", f"/api/exams/attempts/{attempt_id}/draft", token=s
                        {"examQuestionId": na_q["examQuestionId"], "value": "8"}]})
 check("autosave draft → 200", status == 200)
 
+status, _, _ = req(op, "PUT", f"/api/exams/attempts/{attempt_id}/draft", token=student_token,
+                   body={"answers": [{"examQuestionId": na_q["examQuestionId"], "value": "8"}]})
+status, attempt_p, _ = req(op, "GET", f"/api/exams/attempts/{attempt_id}", token=student_token)
+check("draft là patch — câu thiếu không bị xoá",
+      status == 200 and attempt_p.get("answeredCount") == 3)
+
+status, _, _ = req(op, "PUT", f"/api/exams/attempts/{attempt_id}/draft", token=student_token,
+                   body={"answers": [{"examQuestionId": sc_q["examQuestionId"], "value": ""}]})
+status, attempt_c, _ = req(op, "GET", f"/api/exams/attempts/{attempt_id}", token=student_token)
+sc_after_clear = next(q for q in attempt_c["questions"]
+                      if q["examQuestionId"] == sc_q["examQuestionId"])
+check("gửi value rỗng → xoá câu trả lời",
+      status == 200 and attempt_c.get("answeredCount") == 2
+      and sc_after_clear.get("yourValue") is None)
+
+status, _, _ = req(op, "PUT", f"/api/exams/attempts/{attempt_id}/draft", token=student_token,
+                   body={"answers": [{"examQuestionId": sc_q["examQuestionId"], "value": "1"}]})
+check("lưu lại câu đã xoá → 200", status == 200)
+
 status, result, _ = req(op, "POST", f"/api/exams/attempts/{attempt_id}/submit", token=student_token)
 check("nộp bài → 10/10 + hiện kết quả",
       status == 200 and result.get("score") == 10 and result.get("resultVisible") is True)

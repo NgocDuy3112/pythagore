@@ -349,6 +349,57 @@ public class ExamFlowTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Draft_is_patch__missing_keys_kept_and_empty_value_clears()
+    {
+        var teacher = await LoginAsync("teacher", "Teacher@123");
+        var student = await LoginAsync("student", "Student@123");
+
+        var questionIds = await CreateQuestionsAsync(teacher,
+            NumberInput("câu 1", "a"),
+            NumberInput("câu 2", "b"));
+        var (_, code) = await CreateRoomAsync(teacher, RoomPayload(questionIds));
+
+        var attempt = await JoinAsync(student, code, "mat-khau-1");
+        var attemptId = attempt.GetProperty("attemptId").GetInt32();
+        var qids = attempt.GetProperty("questions").EnumerateArray()
+            .Select(q => q.GetProperty("examQuestionId").GetInt32())
+            .ToArray();
+        Assert.Equal(2, qids.Length);
+        var firstId = qids[0];
+        var secondId = qids[1];
+
+        var saveFirst = await student.PutAsJsonAsync($"/api/exams/attempts/{attemptId}/draft", new
+        {
+            answers = new[] { new { examQuestionId = firstId, value = "a" } }
+        });
+        Assert.Equal(HttpStatusCode.OK, saveFirst.StatusCode);
+
+        var saveSecond = await student.PutAsJsonAsync($"/api/exams/attempts/{attemptId}/draft", new
+        {
+            answers = new[] { new { examQuestionId = secondId, value = "b" } }
+        });
+        Assert.Equal(HttpStatusCode.OK, saveSecond.StatusCode);
+
+        var afterPatch = await Body(await student.GetAsync($"/api/exams/attempts/{attemptId}"));
+        Assert.Equal(2, afterPatch.GetProperty("answeredCount").GetInt32());
+        var firstAfterPatch = afterPatch.GetProperty("questions").EnumerateArray()
+            .Single(q => q.GetProperty("examQuestionId").GetInt32() == firstId);
+        Assert.Equal("a", firstAfterPatch.GetProperty("yourValue").GetString());
+
+        var clearFirst = await student.PutAsJsonAsync($"/api/exams/attempts/{attemptId}/draft", new
+        {
+            answers = new[] { new { examQuestionId = firstId, value = "" } }
+        });
+        Assert.Equal(HttpStatusCode.OK, clearFirst.StatusCode);
+
+        var afterClear = await Body(await student.GetAsync($"/api/exams/attempts/{attemptId}"));
+        Assert.Equal(1, afterClear.GetProperty("answeredCount").GetInt32());
+        var firstAfterClear = afterClear.GetProperty("questions").EnumerateArray()
+            .Single(q => q.GetProperty("examQuestionId").GetInt32() == firstId);
+        Assert.Equal(JsonValueKind.Null, firstAfterClear.GetProperty("yourValue").ValueKind);
+    }
+
+    [Fact]
     public async Task Teacher_reset_lets_student_take_the_exam_again()
     {
         var teacher = await LoginAsync("teacher", "Teacher@123");
