@@ -9,15 +9,15 @@ interface ModuleCard {
 
 const MODULES: Record<string, ModuleCard[]> = {
   Admin: [
-    { title: 'Quản lý tài khoản', desc: 'CRUD Admin / Giáo viên / Học sinh', phase: 'Phase 1', ready: false },
-    { title: 'Kho tài liệu', desc: 'Upload, thư mục, phân quyền xem, xem trước PDF', phase: 'Phase 2', ready: false },
-    { title: 'Ngân hàng câu hỏi', desc: 'Trắc nghiệm 4 phương án · Đúng/Sai 4 ý · Trả lời ngắn', phase: 'Phase 3', ready: false },
-    { title: 'Phòng thi', desc: 'Đề, mật khẩu, thời gian, xáo trộn, tự nộp', phase: 'Phase 4', ready: false },
+    { title: 'Quản lý tài khoản', desc: 'CRUD Admin / Giáo viên / Học sinh', phase: 'Phase 1', ready: true },
+    { title: 'Kho tài liệu', desc: 'Upload, thư mục, phân quyền xem, xem trước PDF', phase: 'Phase 2', ready: true },
+    { title: 'Ngân hàng câu hỏi', desc: 'Trắc nghiệm 4 phương án · Đúng/Sai 4 ý · Trả lời ngắn', phase: 'Phase 3', ready: true },
+    { title: 'Phòng thi', desc: 'Đề, mật khẩu, thời gian, xáo trộn, tự nộp', phase: 'Phase 4', ready: true },
   ],
   Teacher: [
-    { title: 'Kho tài liệu', desc: 'Upload, thư mục, phân quyền xem, xem trước PDF', phase: 'Phase 2', ready: false },
-    { title: 'Ngân hàng câu hỏi', desc: '3 kiểu câu, Markdown + KaTeX + ảnh', phase: 'Phase 3', ready: false },
-    { title: 'Phòng thi', desc: 'Tạo đề, mở/đóng, kết quả theo phòng', phase: 'Phase 4', ready: false },
+    { title: 'Kho tài liệu', desc: 'Upload, thư mục, phân quyền xem, xem trước PDF', phase: 'Phase 2', ready: true },
+    { title: 'Ngân hàng câu hỏi', desc: '3 kiểu câu, Markdown + KaTeX + ảnh', phase: 'Phase 3', ready: true },
+    { title: 'Phòng thi', desc: 'Tạo đề, mở/đóng, kết quả theo phòng', phase: 'Phase 4', ready: true },
     { title: 'Bài code', desc: 'Python/C++/Pascal, upload zip test, 2 chế độ điểm', phase: 'Phase 5', ready: false },
   ],
   Student: [
@@ -64,14 +64,21 @@ export function DashboardPage() {
               </span>
             </div>
             <p className="mt-1 text-sm text-slate-500">{card.desc}</p>
-            <div className="mt-3 text-xs font-medium text-amber-600">Sắp có</div>
+            <div
+              className={`mt-3 text-xs font-medium ${
+                card.ready ? 'text-emerald-600' : 'text-amber-600'
+              }`}
+            >
+              {card.ready ? '✅ Đã hoạt động' : '⏳ Sắp có'}
+            </div>
           </div>
         ))}
       </div>
 
       <div className="mt-8 rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-sm text-indigo-800">
-        <strong>Đã hoạt động:</strong> đăng nhập JWT + refresh cookie, route guard theo role, seed 3 tài
-        khoản demo. Backend modular monolith (6 module) + migration PostgreSQL chạy trên compose.
+        <strong>Đã hoạt động:</strong> đăng nhập JWT + OAuth Google/Microsoft, phân quyền 3 role, kho tài
+        liệu, ngân hàng câu hỏi (KaTeX), <strong>phòng thi</strong> (vào bằng mật khẩu, autosave, timer server,
+        xáo trộn theo seed, tự nộp, kết quả theo policy). Backend modular monolith + migration PostgreSQL trên compose.
       </div>
     </div>
   )

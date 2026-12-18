@@ -174,7 +174,85 @@ if (created) {
 }
 check('dọn user test (khoá)', Boolean(created))
 
-console.log('\n---12. Đăng xuất ---')
+console.log('\n---12. Giáo viên: tạo phòng thi qua UI ---')
+await login('teacher', 'Teacher@123')
+const examApi = page.request
+const examLogin = await examApi.post(`${BASE}/api/auth/login`, {
+  data: { userName: 'teacher', password: 'Teacher@123' },
+})
+const examToken = (await examLogin.json()).accessToken
+const examTs = Date.now()
+const examStatement = `Câu đề thi UI ${examTs} — $\\sqrt{4}$ = ?`
+const examQuestion = await examApi.post(`${BASE}/api/questions`, {
+  headers: { Authorization: `Bearer ${examToken}` },
+  data: {
+    type: 'SingleChoice',
+    domain: 'KhaoSatHamSo',
+    statement: examStatement,
+    difficulty: 'Easy',
+    visibility: 'Public',
+    options: [
+      { text: 'UI-P-Đúng', correct: true },
+      { text: 'UI-P-Sai1', correct: false },
+      { text: 'UI-P-Sai2', correct: false },
+      { text: 'UI-P-Sai3', correct: false },
+    ],
+  },
+})
+check('chuẩn bị câu cho đề thi', examQuestion.status() === 201)
+const examQuestionId = (await examQuestion.json()).id
+
+await page.goto(`${BASE}/exams/new`, { waitUntil: 'networkidle' })
+await page.getByRole('heading', { name: 'Tạo phòng thi' }).waitFor()
+const roomName = `Phòng UI ${Date.now()}`
+await page.locator('input[placeholder*="Thi thử"]').fill(roomName)
+await page.locator('input[placeholder*="Học sinh cần mật khẩu"]').fill('mat-khau-ui')
+await page.getByRole('button', { name: 'Chọn câu từ ngân hàng' }).click()
+await page.locator('label', { hasText: `Câu đề thi UI ${examTs}` }).click()
+await page.locator('.fixed button').first().click()
+await page.getByRole('button', { name: 'Tạo phòng thi', exact: true }).click()
+await page.getByText('Đã tạo phòng thi').waitFor({ timeout: 10000 })
+check('tạo phòng → màn mã phòng', true)
+const roomCode = (await page.locator('.font-mono.text-4xl').innerText()).trim()
+check('mã phòng 6 ký tự', /^[A-Z0-9]{6}$/.test(roomCode), roomCode)
+await shot('09-tao-phong-thi')
+await page.getByRole('link', { name: 'Về danh sách' }).click()
+await page.getByText(roomName).first().waitFor()
+check('phòng xuất hiện trong danh sách', true)
+await shot('10-danh-sach-phong-thi')
+
+console.log('\n---13. Học sinh: vào phòng → làm bài → nộp ---')
+await login('student', 'Student@123')
+await page.goto(`${BASE}/exams`, { waitUntil: 'networkidle' })
+await page.getByRole('heading', { name: 'Vào phòng thi' }).waitFor()
+await page.locator('input[placeholder*="K7M2QX"]').fill(roomCode)
+await page.locator('input[placeholder="Mật khẩu phòng thi"]').fill('mat-khau-ui')
+await page.getByRole('button', { name: 'Vào phòng thi', exact: true }).click()
+await page.getByText(/Câu 1\/1/).waitFor({ timeout: 10000 })
+check('màn làm bài + timer hiện', (await page.locator('text=/\\d{2}:\\d{2}/').count()) > 0)
+await page.locator('label', { hasText: 'UI-P-Đúng' }).click()
+await shot('11-lam-bai')
+await page.getByRole('button', { name: 'Nộp bài' }).first().click()
+await page.getByText('/10').first().waitFor({ timeout: 10000 })
+check('nộp bài → thấy điểm x/10', true)
+await shot('12-ket-qua-thi')
+
+console.log('\n---14. Giáo viên: xem kết quả phòng ---')
+await login('teacher', 'Teacher@123')
+await page.goto(`${BASE}/exams`, { waitUntil: 'networkidle' })
+await page.locator('tr', { hasText: roomName }).getByRole('link', { name: 'Kết quả' }).click()
+await page.getByText(/Kết quả \(/).waitFor({ timeout: 10000 })
+check('trang kết quả render', true)
+check('thấy bài đã nộp trong bảng', (await page.getByText('Đã nộp').count()) > 0)
+await shot('13-ket-qua-gv')
+
+const examCleanup = await examApi.post(`${BASE}/api/questions/bulk`, {
+  headers: { Authorization: `Bearer ${examToken}` },
+  data: { ids: [examQuestionId], delete: true },
+})
+check('dọn câu đề thi', examCleanup.status() === 204)
+
+console.log('\n---15. Đăng xuất ---')
 await page.getByRole('button', { name: 'Đăng xuất' }).click()
 await page.waitForURL('**/login', { timeout: 10000 })
 check('đăng xuất → về trang login', true)

@@ -5,6 +5,10 @@ import { DashboardPage } from './pages/DashboardPage'
 import { AdminUsersPage } from './pages/AdminUsersPage'
 import { DocumentsPage } from './pages/DocumentsPage'
 import { QuestionsPage } from './pages/QuestionsPage'
+import { ExamsPage } from './pages/ExamsPage'
+import { ExamCreatePage } from './pages/ExamCreatePage'
+import { ExamTakePage } from './pages/ExamTakePage'
+import { ExamResultsPage } from './pages/ExamResultsPage'
 import { LoginPage } from './pages/LoginPage'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 
@@ -23,6 +27,24 @@ export default function App() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/questions" element={<QuestionsPage />} />
+        <Route path="/exams" element={<ExamsPage />} />
+        <Route
+          path="/exams/new"
+          element={
+            <ProtectedRoute roles={['Teacher', 'Admin']}>
+              <ExamCreatePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/exams/take/:id" element={<ExamTakePage />} />
+        <Route
+          path="/exams/:id/results"
+          element={
+            <ProtectedRoute roles={['Teacher', 'Admin']}>
+              <ExamResultsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/teacher"
           element={

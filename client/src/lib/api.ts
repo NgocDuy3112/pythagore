@@ -82,3 +82,10 @@ export async function apiBlob(path: string, options: RequestInit = {}): Promise<
   if (!res.ok) throw new ApiError(res.status)
   return res.blob()
 }
+
+export async function apiKeepalive(path: string, options: RequestInit = {}): Promise<void> {
+  try {
+    await authenticatedFetch(path, { ...options, keepalive: true })
+  } catch {
+  }
+}

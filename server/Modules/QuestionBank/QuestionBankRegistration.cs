@@ -16,6 +16,7 @@ public static class QuestionBankRegistration
             else
                 options.UseNpgsql(connectionString, npg => npg.MigrationsHistoryTable("__migrations", "questionbank"));
         });
+        services.AddScoped<IQuestionReader, QuestionReader>();
         return services;
     }
 }

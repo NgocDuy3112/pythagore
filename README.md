@@ -59,11 +59,12 @@ cd client && npm install && npm run dev             # → http://localhost:5173
 ## Test
 
 ```bash
-cd server && dotnet test              # 98 tests: unit + tích hợp (auth, tài liệu, câu hỏi)
+cd server && dotnet test              # 166 tests: unit + tích hợp (auth, tài liệu, câu hỏi, phòng thi)
 cd client && npm run build            # tsc + vite build
-python3 tools/e2e-compose.py         # E2E qua compose — 51 check (cần compose đang chạy)
+python3 tools/e2e-compose.py         # E2E qua compose — 71 check (cần compose đang chạy)
 tools/postman/run.sh                 # Postman/newman — 27 assertions (import collection vào Postman.app được)
 cd tools/ui-test && node smoke.mjs   # UI qua Chromium/DevTools Protocol — 13 check
+cd tools/ui-test && node flows.mjs   # UI flow chi tiết (có phòng thi) — 27 check
 ```
 
 ## Cấu trúc
@@ -75,9 +76,9 @@ cd tools/ui-test && node smoke.mjs   # UI qua Chromium/DevTools Protocol — 13 
 │   ├── Pythagore.BuildingBlocks/ # contracts dùng chung (IFileStore…)
 │   ├── Modules/
 │   │   ├── Identity/             # auth, user/role, refresh token (Phase 0 ✅)
-│   │   ├── Documents/            # Phase 2
-│   │   ├── QuestionBank/         # Phase 3
-│   │   ├── Assessment/           # Phase 4 (phòng thi + engine attempt)
+│   │   ├── Documents/            # Phase 2 ✅
+│   │   ├── QuestionBank/         # Phase 3 ✅
+│   │   ├── Assessment/           # Phase 4 ✅ (phòng thi + engine attempt)
 │   │   ├── Challenge/            # Phase 4.5
 │   │   └── CodeTasks/            # Phase 5
 │   ├── Pythagore.Judge/          # worker chấm bài (Docker sandbox — Phase 5)
@@ -95,4 +96,5 @@ cd tools/ui-test && node smoke.mjs   # UI qua Chromium/DevTools Protocol — 13 
 - ✅ **Phase 1** — quản lý tài khoản (tạo/sửa/đổi mật khẩu/khoá, luật self-lock & last-admin), policy RBAC (`AdminOnly`/`TeacherOrAdmin`), **spike judge 16/16 verdict** (`tools/judge-spike.sh`)
 - ✅ **Phase 2** — kho tài liệu: upload (50MB, allowlist), folder/tag, phân quyền Public/Owner, xem trước PDF/ảnh qua blob, storage volume trên compose
 - ✅ **Phase 3** — ngân hàng câu hỏi: 3 kiểu (Trắc nghiệm 4 phương án · Đúng/Sai 4 ý · Trả lời ngắn), Domain 12 mảng, Markdown+KaTeX+ảnh, redaction học sinh, folder, bulk xoá
-- ⬜ Phase 2–6 — xem `PLAN.md` (local) và `docs/*.md` (local)
+- ✅ **Phase 4** — phòng thi: tạo phòng (mã + mật khẩu, **snapshot đề** đóng băng qua `IQuestionReader`), vào phòng theo window + rate limit 5 lần/phút, autosave debounce 3s + flush khi đổi tab/tắt trang, timer server là chuẩn, xáo trộn seed `hash(roomId+userId)` (câu + phương án, Đúng/Sai cố định), chấm điểm (0,25 / phi tuyến 4 ý / 0,5) → thang 10, tự nộp (job 30s + khi đọc quá deadline), hiện điểm theo policy (Immediate/AfterClose/Never), GV reset + trang kết quả xếp hạng
+- ⬜ Phase 4.5–6 — xem `PLAN.md` (local) và `docs/*.md` (local)

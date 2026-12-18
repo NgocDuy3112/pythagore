@@ -4,6 +4,7 @@ import sys
 import urllib.error
 import urllib.request
 import uuid
+from datetime import datetime, timedelta, timezone
 
 BASE = "http://localhost:8088"
 results = []
@@ -290,6 +291,117 @@ check("xoá folder", status == 204)
 status, _, _ = req(op, "POST", f"/api/users/{e2e_user['id']}/lock", token=admin_token,
                    body={"locked": True})
 check("khoá user E2E (dọn)", status == 204)
+
+print("=== E. PHÒNG THI ===")
+e_sc_payload = {
+    "type": "SingleChoice", "domain": "KhaoSatHamSo",
+    "statement": "E2E đề thi: 1+1 = ?", "difficulty": "Easy", "visibility": "Public",
+    "options": [{"text": "1", "correct": False}, {"text": "2", "correct": True},
+                {"text": "3", "correct": False}, {"text": "4", "correct": False}],
+}
+status, data, _ = req(op, "POST", "/api/questions", token=teacher_token, body=e_sc_payload)
+e_sc_id = data.get("id") if status == 201 else None
+
+e_tf_payload = {
+    "type": "TrueFalse", "domain": "CapSo", "statement": "E2E đề thi: các ý đúng/sai?",
+    "difficulty": "Easy", "visibility": "Public",
+    "options": [{"text": "ý 1", "correct": True}, {"text": "ý 2", "correct": False},
+                {"text": "ý 3", "correct": True}, {"text": "ý 4", "correct": False}],
+}
+status, data, _ = req(op, "POST", "/api/questions", token=teacher_token, body=e_tf_payload)
+e_tf_id = data.get("id") if status == 201 else None
+
+e_na_payload = {"type": "NumberInput", "domain": "DaySo", "statement": "E2E đề thi: 2^3 = ?",
+                "correctValue": "8", "difficulty": "Easy", "visibility": "Public"}
+status, data, _ = req(op, "POST", "/api/questions", token=teacher_token, body=e_na_payload)
+e_na_id = data.get("id") if status == 201 else None
+check("tạo 3 câu cho đề thi", all(x is not None for x in (e_sc_id, e_tf_id, e_na_id)))
+
+now = datetime.now(timezone.utc)
+status, data, _ = req(op, "POST", "/api/exams", token=teacher_token, body={
+    "title": "E2E: Phòng thi demo", "password": "e2e-pass-1",
+    "opensAt": (now - timedelta(minutes=5)).isoformat(),
+    "closesAt": (now + timedelta(hours=2)).isoformat(),
+    "durationMinutes": 30, "shuffleQuestions": True, "shuffleOptions": True,
+    "showResultPolicy": "Immediate",
+    "questionIds": [e_sc_id, e_tf_id, e_na_id],
+})
+check("tạo phòng thi → 201 + mã phòng", status == 201 and len(data.get("code", "")) >= 6)
+room_id, room_code = data.get("id"), data.get("code")
+
+status, data, _ = req(op, "POST", f"/api/exams/join/{room_code}", token=student_token,
+                      body={"password": "sai-mat-khau"})
+check("vào phòng sai mật khẩu → 400", status == 400 and "Sai mật khẩu" in data.get("error", ""))
+
+status, attempt, _ = req(op, "POST", f"/api/exams/join/{room_code}", token=student_token,
+                         body={"password": "e2e-pass-1"})
+check("vào phòng đúng mật khẩu → InProgress",
+      status == 200 and attempt.get("status") == "InProgress")
+attempt_id = attempt.get("attemptId")
+check("attempt đủ 3 câu", attempt.get("questionCount") == 3)
+check("ẩn đáp án khi đang làm bài", all(
+    q.get("correctText") is None and q.get("correctFlags") is None and q.get("isCorrect") is None
+    for q in attempt.get("questions", [])))
+
+order1 = [q["examQuestionId"] for q in attempt["questions"]]
+status, attempt2, _ = req(op, "GET", f"/api/exams/attempts/{attempt_id}", token=student_token)
+order2 = [q["examQuestionId"] for q in attempt2["questions"]]
+check("xáo trộn cố định qua nhiều lần đọc", status == 200 and len(order1) == 3 and order1 == order2)
+
+sc_q = next(q for q in attempt["questions"] if q["type"] == "SingleChoice")
+tf_q = next(q for q in attempt["questions"] if q["type"] == "TrueFalse")
+na_q = next(q for q in attempt["questions"] if q["type"] == "NumberInput")
+status, _, _ = req(op, "PUT", f"/api/exams/attempts/{attempt_id}/draft", token=student_token,
+                   body={"answers": [
+                       {"examQuestionId": sc_q["examQuestionId"], "value": "1"},
+                       {"examQuestionId": tf_q["examQuestionId"], "value": "1010"},
+                       {"examQuestionId": na_q["examQuestionId"], "value": "8"}]})
+check("autosave draft → 200", status == 200)
+
+status, result, _ = req(op, "POST", f"/api/exams/attempts/{attempt_id}/submit", token=student_token)
+check("nộp bài → 10/10 + hiện kết quả",
+      status == 200 and result.get("score") == 10 and result.get("resultVisible") is True)
+check("từng câu đều đúng", status == 200 and all(q.get("isCorrect") for q in result.get("questions", [])))
+
+status, _, _ = req(op, "POST", f"/api/exams/attempts/{attempt_id}/submit", token=student_token)
+check("nộp lần 2 → 409", status == 409)
+
+status, _, _ = req(op, "PUT", f"/api/exams/attempts/{attempt_id}/draft", token=student_token,
+                   body={"answers": []})
+check("sửa đáp án sau khi nộp → 409", status == 409)
+
+status, results_data, _ = req(op, "GET", f"/api/exams/{room_id}/results", token=teacher_token)
+row = next((a for a in results_data.get("attempts", []) if a.get("attemptId") == attempt_id), None)
+check("GV thấy điểm + số câu đúng",
+      status == 200 and row and row.get("score") == 10 and row.get("correctCount") == 3)
+
+status, staff_view, _ = req(op, "GET", f"/api/exams/{room_id}/attempts/{attempt_id}", token=teacher_token)
+check("GV xem chi tiết trả lời từng câu",
+      status == 200 and staff_view.get("resultVisible") is True)
+
+status, _, _ = req(op, "POST", f"/api/exams/{room_id}/attempts/{attempt_id}/reset", token=teacher_token)
+check("GV cho làm lại → 204", status == 204)
+
+status, attempt3, _ = req(op, "POST", f"/api/exams/join/{room_code}", token=student_token,
+                          body={"password": "e2e-pass-1"})
+check("HS làm lại được (attempt mới, chưa trả lời)",
+      status == 200 and attempt3.get("attemptId") != attempt_id
+      and attempt3.get("answeredCount") == 0)
+
+status, _, _ = req(op, "POST", f"/api/exams/{room_id}/close", token=teacher_token)
+check("đóng phòng → 200", status == 200)
+
+status, data, _ = req(op, "POST", f"/api/exams/join/{room_code}", token=admin_token,
+                      body={"password": "e2e-pass-1"})
+check("vào phòng sau khi đóng (chưa có attempt) → 400",
+      status == 400 and "đã đóng" in data.get("error", ""))
+
+status, _, _ = req(op, "GET", "/api/exams", token=student_token)
+check("student không thấy danh sách phòng → 403", status == 403)
+
+status, _, _ = req(op, "POST", "/api/questions/bulk", token=teacher_token,
+                   body={"ids": [e_sc_id, e_tf_id, e_na_id], "delete": True})
+check("dọn câu E (bulk xoá) → 204", status == 204)
 
 passed = sum(1 for _, ok in results if ok)
 failed = [(name, ) for name, ok in results if not ok]

@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Pythagore.Api;
 using Pythagore.BuildingBlocks;
+using Pythagore.Module.Assessment;
 using Pythagore.Module.Documents;
 using Pythagore.Module.Identity;
 using Pythagore.Module.QuestionBank;
@@ -60,11 +61,16 @@ builder.Services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "local",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1) }));
+    options.AddPolicy("exam-join", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            $"{context.Connection.RemoteIpAddress}|{context.Request.Path}",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
 });
 
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddDocumentsModule(builder.Configuration);
 builder.Services.AddQuestionBankModule(builder.Configuration);
+builder.Services.AddAssessmentModule(builder.Configuration);
 builder.Services.AddSingleton<IFileStore, LocalFileStore>();
 
 var app = builder.Build();
@@ -87,6 +93,7 @@ app.MapExternalAuthEndpoints();
 app.MapUserAdminEndpoints();
 app.MapDocumentEndpoints();
 app.MapQuestionEndpoints();
+app.MapAssessmentEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
