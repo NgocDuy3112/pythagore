@@ -13,6 +13,10 @@ public class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Pythagore", $"InMemory:pythagore-tests-{Guid.NewGuid()}");
+        builder.UseSetting("Jwt:Secret", "unit-test-jwt-secret-0123456789abcdef-unit");
+        builder.UseSetting("Seed:AdminPassword", "Admin@123");
+        builder.UseSetting("Seed:TeacherPassword", "Teacher@123");
+        builder.UseSetting("Seed:StudentPassword", "Student@123");
     }
 }
 

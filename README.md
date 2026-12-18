@@ -10,7 +10,7 @@ TypeScript + Tailwind · PostgreSQL · Judge = worker riêng + Docker sandbox.
 ## Chạy nhanh (Docker / Podman)
 
 ```bash
-cp .env.example .env     # sửa JWT_SECRET, mật khẩu seed (bản .env không commit)
+cp .env.example .env     # BẮT BUỘC điền JWT_SECRET +3 SEED_*_PASSWORD (repo không có sẵn giá trị nào)
 docker compose up --build      # hoặc: podman compose up --build
 ```
 
@@ -22,13 +22,13 @@ docker compose up --build      # hoặc: podman compose up --build
 | API (Swagger) | http://localhost:8080/swagger |
 | Postgres | localhost:5432 *(nội bộ compose)* |
 
-**Tài khoản demo** (seed tự động — đổi qua env `Seed:*Password` ở môi trường thật):
+**Tài khoản seed** (tự tạo lần đầu theo `SEED_*_PASSWORD` trong `.env` — **repo không chứa sẵn mật khẩu nào**, để trống thì API báo lỗi khi seed):
 
-| User | Password | Role |
-|---|---|---|
-| `admin` | `Admin@123` | Admin |
-| `teacher` | `Teacher@123` | Giáo viên |
-| `student` | `Student@123` | Học sinh |
+| User | Role |
+|---|---|
+| `admin` | Admin |
+| `teacher` | Giáo viên |
+| `student` | Học sinh |
 
 Env trong `.env` (bản thật, gitignore; `.env.example` là mẫu có commit): `JWT_SECRET` (≥32 ký tự), `SEED_*_PASSWORD`, `POSTGRES_PASSWORD`, `API_PORT`, `WEB_PORT`, `AUTH_SPA_BASE_URL`, `GOOGLE_CLIENT_ID/SECRET`, `MICROSOFT_CLIENT_ID/SECRET`.
 
@@ -50,7 +50,12 @@ Luồng: nút đăng nhập → `/api/auth/external/{provider}` → OAuth → ca
 
 ```bash
 # Backend (cần Postgres local, db "pythagore")
+cp server/Pythagore.Api/appsettings.Development.example.json \
+   server/Pythagore.Api/appsettings.Development.json   # JWT secret + mật khẩu seed local (file này gitignore)
 cd server && dotnet run --project Pythagore.Api     # → http://localhost:5238
+```
+
+> Mật khẩu seed local mặc định trong file Development (`Admin@123`…) — **chỉ chạy ở environment Development**, Production không đọc file này.
 
 # Frontend (tách process, proxy /api sang backend)
 cd client && npm install && npm run dev             # → http://localhost:5173

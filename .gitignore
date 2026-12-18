@@ -44,3 +44,4 @@ Thumbs.db
 *.log
 data/
 server/Pythagore.Api/_storage/
+server/Pythagore.Api/appsettings.Development.json

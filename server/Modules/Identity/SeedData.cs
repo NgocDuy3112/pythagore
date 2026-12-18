@@ -20,28 +20,28 @@ public static class SeedData
         }
 
         await EnsureUserAsync(userManager, "admin", "admin@pythagore.local",
-            config["Seed:AdminPassword"] ?? "Admin@123", Roles.Admin, logger);
+            config["Seed:AdminPassword"], Roles.Admin, logger);
         await EnsureUserAsync(userManager, "teacher", "teacher@pythagore.local",
-            config["Seed:TeacherPassword"] ?? "Teacher@123", Roles.Teacher, logger);
+            config["Seed:TeacherPassword"], Roles.Teacher, logger);
         await EnsureUserAsync(userManager, "student", "student@pythagore.local",
-            config["Seed:StudentPassword"] ?? "Student@123", Roles.Student, logger);
-
-        var passwordKeys = new[] { "Seed:AdminPassword", "Seed:TeacherPassword", "Seed:StudentPassword" };
-        if (passwordKeys.Any(key => string.IsNullOrWhiteSpace(config[key])))
-            logger.LogWarning("Seed dùng mật khẩu mặc định — BẮT BUỘC đổi qua biến môi trường Seed:*Password ở môi trường thật");
+            config["Seed:StudentPassword"], Roles.Student, logger);
     }
 
     private static async Task EnsureUserAsync(
         UserManager<ApplicationUser> users,
         string userName,
         string email,
-        string password,
+        string? password,
         string role,
         ILogger logger)
     {
         if (await users.FindByNameAsync(userName) is not null)
             return;
 
+        if (string.IsNullOrWhiteSpace(password))
+            throw new InvalidOperationException(
+                $"Thiếu Seed:*Password cho '{userName}' — đặt mật khẩu vào .env (compose) " +
+                "hoặc appsettings.Development.json (local) trước khi chạy.");
         var user = new ApplicationUser
         {
             UserName = userName,

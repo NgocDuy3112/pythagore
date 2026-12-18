@@ -20,11 +20,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Pythagore: Host=postgres;Database=pythagore;Username=pythagore;Password=pythagore_dev
-      Jwt__Secret: ${JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789abcdef}
+      Jwt__Secret: ${JWT_SECRET}
       Storage__Root: /data/storage
-      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-Admin@123}
-      Seed__TeacherPassword: ${SEED_TEACHER_PASSWORD:-Teacher@123}
-      Seed__StudentPassword: ${SEED_STUDENT_PASSWORD:-Student@123}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD}
+      Seed__TeacherPassword: ${SEED_TEACHER_PASSWORD}
+      Seed__StudentPassword: ${SEED_STUDENT_PASSWORD}
       Auth__SpaBaseUrl: ${AUTH_SPA_BASE_URL:-http://localhost:8088}
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
