@@ -22,6 +22,11 @@ public static class ExamRules
     public static string NormalizeAnswer(string value) =>
         QuestionRules.NormalizeAnswer(value);
 
+    public static int TypeRank(string type) =>
+        Enum.TryParse<QuestionType>(type, out var parsed) && Enum.IsDefined(parsed)
+            ? QuestionRules.TypeOrder(parsed)
+            : int.MaxValue;
+
     public static decimal MaxPoints(string type) => type switch
     {
         "SingleChoice" => 0.25m,

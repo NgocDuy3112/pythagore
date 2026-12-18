@@ -349,6 +349,34 @@ public class ExamFlowTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Questions_are_always_ordered_sc_tf_ni()
+    {
+        var teacher = await LoginAsync("teacher", "Teacher@123");
+        var student = await LoginAsync("student", "Student@123");
+
+        var qNa = (await CreateQuestionsAsync(teacher, NumberInput("câu trả lời ngắn", "1")))[0];
+        var qTf = (await CreateQuestionsAsync(teacher, TrueFalse("câu đúng sai", [true, false, true, false])))[0];
+        var qSc = (await CreateQuestionsAsync(teacher, SingleChoice("câu trắc nghiệm", 0)))[0];
+
+        var payload = RoomPayload([qNa, qTf, qSc]);
+        payload["shuffleQuestions"] = false;
+        payload["shuffleOptions"] = false;
+        var (roomId, code) = await CreateRoomAsync(teacher, payload);
+
+        var attempt = await JoinAsync(student, code, "mat-khau-1");
+        var types = attempt.GetProperty("questions").EnumerateArray()
+            .Select(q => q.GetProperty("type").GetString())
+            .ToArray();
+        Assert.Equal(new[] { "SingleChoice", "TrueFalse", "NumberInput" }, types);
+
+        var detail = await Body(await teacher.GetAsync($"/api/exams/{roomId}"));
+        var detailTypes = detail.GetProperty("questions").EnumerateArray()
+            .Select(q => q.GetProperty("type").GetString())
+            .ToArray();
+        Assert.Equal(new[] { "SingleChoice", "TrueFalse", "NumberInput" }, detailTypes);
+    }
+
+    [Fact]
     public async Task Draft_is_patch__missing_keys_kept_and_empty_value_clears()
     {
         var teacher = await LoginAsync("teacher", "Teacher@123");

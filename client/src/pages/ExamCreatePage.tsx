@@ -407,7 +407,9 @@ export function ExamCreatePage() {
         />
         {selectedSet.size > 0 && (
           <p className="text-xs text-slate-500">
-            Đề được đóng băng snapshot — sửa câu trong ngân hàng sau này không đổi đề đã tạo.
+            Đề được đóng băng snapshot — sửa câu trong ngân hàng sau này không đổi đề đã tạo. Câu tự
+            xếp theo thứ tự <strong>Trắc nghiệm → Đúng/Sai → Trả lời ngắn</strong> (trong từng kiểu giữ
+            thứ tự bạn chọn).
           </p>
         )}
 

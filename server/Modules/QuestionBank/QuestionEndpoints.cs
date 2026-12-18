@@ -117,7 +117,8 @@ public static class QuestionEndpoints
 
         var total = await query.CountAsync();
         var items = await query
-            .OrderByDescending(x => x.UpdatedAt)
+            .OrderBy(x => x.Type == QuestionType.SingleChoice ? 0 : x.Type == QuestionType.TrueFalse ? 1 : 2)
+            .ThenByDescending(x => x.UpdatedAt)
             .Skip((page - 1) * size)
             .Take(size)
             .ToListAsync();

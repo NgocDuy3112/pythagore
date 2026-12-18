@@ -31,6 +31,13 @@ public static class QuestionRules
     public static string NormalizeAnswer(string value) =>
         Regex.Replace(value.Trim(), @"\s+", "").Replace(",", ".");
 
+    public static int TypeOrder(QuestionType type) => type switch
+    {
+        QuestionType.SingleChoice => 0,
+        QuestionType.TrueFalse => 1,
+        _ => 2
+    };
+
     public static string? Validate(QuestionDraft draft)
     {
         if (string.IsNullOrWhiteSpace(draft.Statement))

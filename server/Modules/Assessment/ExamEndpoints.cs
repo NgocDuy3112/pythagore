@@ -270,7 +270,7 @@ public static class ExamEndpoints
             CreatedAt = DateTime.UtcNow
         };
         var order = 0;
-        foreach (var id in questionIds)
+        foreach (var id in questionIds.OrderBy(id => ExamRules.TypeRank(byId[id].Type)))
         {
             room.Questions.Add(new ExamQuestion
             {
@@ -362,7 +362,7 @@ public static class ExamEndpoints
                 db.ExamQuestions.RemoveRange(room.Questions);
                 room.Questions.Clear();
                 var order = 0;
-                foreach (var questionId in newIds)
+                foreach (var questionId in newIds.OrderBy(qid => ExamRules.TypeRank(byId[qid].Type)))
                 {
                     room.Questions.Add(new ExamQuestion
                     {
