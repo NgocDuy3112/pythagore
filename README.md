@@ -59,12 +59,8 @@ cd client && npm install && npm run dev             # → http://localhost:5173
 ## Test
 
 ```bash
-cd server && dotnet test              # 166 tests: unit + tích hợp (auth, tài liệu, câu hỏi, phòng thi)
+cd server && dotnet test              # 168 tests: unit + tích hợp (auth, tài liệu, câu hỏi, phòng thi)
 cd client && npm run build            # tsc + vite build
-python3 tools/e2e-compose.py         # E2E qua compose — 71 check (cần compose đang chạy)
-tools/postman/run.sh                 # Postman/newman — 27 assertions (import collection vào Postman.app được)
-cd tools/ui-test && node smoke.mjs   # UI qua Chromium/DevTools Protocol — 13 check
-cd tools/ui-test && node flows.mjs   # UI flow chi tiết (có phòng thi) — 27 check
 ```
 
 ## Cấu trúc
@@ -84,16 +80,13 @@ cd tools/ui-test && node flows.mjs   # UI flow chi tiết (có phòng thi) — 2
 │   ├── Pythagore.Judge/          # worker chấm bài (Docker sandbox — Phase 5)
 │   └── Pythagore.Tests/          # xUnit
 ├── client/                 # Vite + React + TS — auth, route guard theo role
-├── tools/
-│   ├── judge-image/Dockerfile   # image chấm bài: g++ + fpc + python3
-│   └── judge-spike.sh           # spike Phase 1 — chứng minh 16/16 verdict (tham khảo Phase 5)
 └── docs/                   # spec (local, không commit — xem .gitignore)
 ```
 
 ## Trạng thái
 
 - ✅ **Phase 0** — scaffold, compose, JWT + refresh cookie, 3 role, seed admin
-- ✅ **Phase 1** — quản lý tài khoản (tạo/sửa/đổi mật khẩu/khoá, luật self-lock & last-admin), policy RBAC (`AdminOnly`/`TeacherOrAdmin`), **spike judge 16/16 verdict** (`tools/judge-spike.sh`)
+- ✅ **Phase 1** — quản lý tài khoản (tạo/sửa/đổi mật khẩu/khoá, luật self-lock & last-admin), policy RBAC (`AdminOnly`/`TeacherOrAdmin`), **spike judge 16/16 verdict**
 - ✅ **Phase 2** — kho tài liệu: upload (50MB, allowlist), folder/tag, phân quyền Public/Owner, xem trước PDF/ảnh qua blob, storage volume trên compose
 - ✅ **Phase 3** — ngân hàng câu hỏi: 3 kiểu (Trắc nghiệm 4 phương án · Đúng/Sai 4 ý · Trả lời ngắn), Domain 12 mảng, Markdown+KaTeX+ảnh, redaction học sinh, folder, bulk xoá
 - ✅ **Phase 4** — phòng thi: tạo phòng (mã + mật khẩu, **snapshot đề** đóng băng qua `IQuestionReader`), vào phòng theo window + rate limit 5 lần/phút, autosave debounce 3s + flush khi đổi tab/tắt trang, timer server là chuẩn, xáo trộn seed `hash(roomId+userId)` (câu + phương án, Đúng/Sai cố định), chấm điểm (0,25 / phi tuyến 4 ý / 0,5) → thang 10, tự nộp (job 30s + khi đọc quá deadline), hiện điểm theo policy (Immediate/AfterClose/Never), GV reset + trang kết quả xếp hạng
