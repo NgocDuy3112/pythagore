@@ -43,5 +43,6 @@ docs/
 Thumbs.db
 *.log
 data/
+server/Pythagore.Api/_storage/
 tools/.spike-*/
 tools/ui-test/screenshots/
