@@ -6,10 +6,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace Pythagore.Module.QuestionBank.Persistence.Migrations
 {
-    /// <inheritdoc />
     public partial class InitialQuestionBank : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
@@ -118,7 +116,6 @@ namespace Pythagore.Module.QuestionBank.Persistence.Migrations
                 column: "Visibility");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(

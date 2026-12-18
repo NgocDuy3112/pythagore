@@ -68,7 +68,6 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       const body = (await res.json()) as { error?: string; title?: string; detail?: string }
       serverMessage = body?.error ?? body?.title ?? body?.detail
     } catch {
-      // body không phải JSON
     }
     throw new ApiError(res.status, serverMessage)
   }
