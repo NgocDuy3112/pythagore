@@ -63,6 +63,21 @@ cd server && dotnet test              # 168 tests: unit + tích hợp (auth, tà
 cd client && npm run build            # tsc + vite build
 ```
 
+## Nhánh
+
+Gitflow nhẹ (dev 1 người):
+
+- `main` — **prod**: luôn chạy được, **không commit trực tiếp** — chỉ nhận merge từ `stage` khi đã test xanh
+- `stage` — staging: tích hợp + test (`dotnet test`, compose) trước khi lên prod
+- `feature/<tên>` — cắt từ `stage` → merge lại `stage` khi xong → test OK rồi mới `stage` → `main` (+ tag)
+
+```bash
+git checkout -b feature/<tên> stage      # bắt đầu feature
+git checkout stage && git merge feature/<tên>   # xong → tích hợp
+git checkout main && git merge stage            # lên prod
+git tag <tên-phase>                            # đánh mốc
+```
+
 ## Cấu trúc
 
 ```
