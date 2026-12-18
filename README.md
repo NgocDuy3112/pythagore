@@ -45,8 +45,11 @@ cd client && npm install && npm run dev             # → http://localhost:5173
 ## Test
 
 ```bash
-cd server && dotnet test        # 72 tests: unit + tích hợp (auth, tài liệu, câu hỏi)
-cd client && npm run build      # tsc + vite build
+cd server && dotnet test              # 98 tests: unit + tích hợp (auth, tài liệu, câu hỏi)
+cd client && npm run build            # tsc + vite build
+python3 tools/e2e-compose.py         # E2E qua compose — 51 check (cần compose đang chạy)
+tools/postman/run.sh                 # Postman/newman — 27 assertions (import collection vào Postman.app được)
+cd tools/ui-test && node smoke.mjs   # UI qua Chromium/DevTools Protocol — 13 check
 ```
 
 ## Cấu trúc
