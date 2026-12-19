@@ -45,3 +45,4 @@ Thumbs.db
 data/
 server/Pythagore.Api/_storage/
 server/Pythagore.Api/appsettings.Development.json
+tools/ui-test/screenshots/
