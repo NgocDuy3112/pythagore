@@ -43,6 +43,7 @@ docs/
 Thumbs.db
 *.log
 data/
+tests/
 server/Pythagore.Api/_storage/
 server/Pythagore.Api/appsettings.Development.json
 tools/ui-test/screenshots/
