@@ -115,3 +115,9 @@ merge sang `main` · `feature/<tên>` cắt từ `stage`.
 │   └── tests/                     # Playwright UI tests — local, không push
 └── docs/ + PLAN.md         # spec chi tiết (local, gitignore)
 ```
+
+---
+
+**License:** `MITNC-1.0` (`LicenseRef-MITNC-1.0`) — điều khoản MIT cho mọi người, **trừ Excluded
+Party** trong LICENSE. Source-available, không phải OSI open source — GitHub nhận diện là
+license "Other".
