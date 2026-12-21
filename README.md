@@ -82,6 +82,19 @@ UI tests (Playwright) nằm ở `client/tests/` — local, không push.
 **Nhánh:** `main` = production (không commit trực tiếp) · `stage` = tích hợp, test xanh mới
 merge sang `main` · `feature/<tên>` cắt từ `stage`.
 
+## TODO
+
+- [ ] **Phase4.5 — Gamification**: Daily Challenge5 câu/ngày + streak + rank tuần · Thi thử
+      22 câu/90 phút theo cấu trúc TN THPT2025 (12+4+6, thang10) · trang “Tiến bộ”
+- [ ] **Phase5 — Bài code + Judge**: judge worker hoàn chỉnh (queue `SKIP LOCKED`, Docker
+      sandbox,6 verdict AC/WA/TLE/MLE/RE/CE), GV tạo bài + upload zip `NN.in/NN.out`,
+     2 chế độ điểm (`PercentTests` / `AllOrNothing`) — spike16/16 đã có
+- [ ] **Phase6 — Production hardening**: HTTPS/TLS cho domain (bắt buộc cho OAuth),
+      audit permission toàn endpoint, script backup định kỳ (`pg_dump` + `storage`),
+      seed demo, UAT với giáo viên + học sinh thật
+- [ ] **Stretch (cắt trước nếu thiếu thời gian)**: import CSV câu hỏi, filter nâng cao
+      trong ngân hàng — xem thứ tự cắt trong `PLAN.md`
+
 ## Cấu trúc mã nguồn
 
 ```
