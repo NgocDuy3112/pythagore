@@ -3,6 +3,10 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { MathText } from '../components/MathText'
 import { api, ApiError } from '../lib/api'
+import { Alert } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 interface QuestionListItem {
   id: number
@@ -131,18 +135,10 @@ function QuestionPicker({
               }}
               className="flex gap-2 border-b border-slate-100 px-5 py-3"
             >
-              <input
-                className={inputClass}
-                placeholder="Tìm theo nội dung câu hỏi…"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="rounded-md border border-slate-300 px-4 text-sm text-slate-700 hover:bg-slate-50"
-              >
+              <Input placeholder="Tìm theo nội dung câu hỏi…" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
+              <Button variant="outline"type="submit">
                 Tìm
-              </button>
+              </Button>
             </form>
             <div className="flex-1 overflow-y-auto px-5 py-3">
               {query.isLoading && <div className="py-8 text-center text-sm text-slate-500">Đang tải…</div>}
@@ -158,7 +154,7 @@ function QuestionPicker({
                       checked ? 'border-indigo-400 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'
                     }`}
                   >
-                    <input
+                    <Input
                       type="checkbox"
                       checked={checked}
                       onChange={() => onToggle(question.id)}
@@ -166,9 +162,9 @@ function QuestionPicker({
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 text-xs text-slate-500">
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium">
+                        <Badge className="rounded-full bg-slate-100 px-2 py-0.5 font-medium">
                           {TYPE_LABEL[question.type] ?? question.type}
-                        </span>
+                        </Badge>
                         <span>#{question.id}</span>
                       </div>
                       <div className="mt-1 line-clamp-2 text-sm text-slate-700">
@@ -289,12 +285,9 @@ export function ExamCreatePage() {
           >
             Về danh sách
           </Link>
-          <button
-            onClick={() => navigate(`/exams/${created.id}/results`)}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-          >
+          <Button size="lg"onClick={() => navigate(`/exams/${created.id}/results`)}>
             Xem trang phòng thi
-          </button>
+          </Button>
         </div>
       </div>
     )
@@ -312,44 +305,22 @@ export function ExamCreatePage() {
       <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Tên phòng thi *</label>
-          <input
-            className={inputClass}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="VD: Thi thử giữa kỳ I – Toán 12"
-            maxLength={200}
-          />
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="VD: Thi thử giữa kỳ I – Toán 12" maxLength={200} />
         </div>
 
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Mật khẩu *</label>
-          <input
-            className={inputClass}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Học sinh cần mật khẩu này để vào phòng"
-            maxLength={128}
-          />
+          <Input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Học sinh cần mật khẩu này để vào phòng" maxLength={128} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">Mở phòng</label>
-            <input
-              type="datetime-local"
-              className={inputClass}
-              value={opensAt}
-              onChange={(e) => setOpensAt(e.target.value)}
-            />
+            <Input type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} />
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">Đóng phòng</label>
-            <input
-              type="datetime-local"
-              className={inputClass}
-              value={closesAt}
-              onChange={(e) => setClosesAt(e.target.value)}
-            />
+            <Input type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} />
           </div>
         </div>
 
@@ -358,14 +329,7 @@ export function ExamCreatePage() {
             <label className="mb-1 block text-sm font-medium text-slate-700">
               Thời lượng (phút)
             </label>
-            <input
-              type="number"
-              min={1}
-              max={480}
-              className={inputClass}
-              value={duration}
-              onChange={(e) => setDuration(Number(e.target.value))}
-            />
+            <Input type="number" min={1} max={480} value={duration} onChange={(e) => setDuration(Number(e.target.value))} />
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">Hiển thị kết quả</label>
@@ -381,7 +345,7 @@ export function ExamCreatePage() {
 
         <div className="flex flex-wrap gap-6 text-sm text-slate-700">
           <label className="flex cursor-pointer items-center gap-2">
-            <input
+            <Input
               type="checkbox"
               checked={shuffleQuestions}
               onChange={(e) => setShuffleQuestions(e.target.checked)}
@@ -390,7 +354,7 @@ export function ExamCreatePage() {
             Xáo trộn thứ tự câu (khác nhau từng học sinh)
           </label>
           <label className="flex cursor-pointer items-center gap-2">
-            <input
+            <Input
               type="checkbox"
               checked={shuffleOptions}
               onChange={(e) => setShuffleOptions(e.target.checked)}
@@ -414,17 +378,13 @@ export function ExamCreatePage() {
         )}
 
         {error && (
-          <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+          <Alert variant="destructive" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</Alert>
         )}
 
         <div className="flex gap-3">
-          <button
-            type="submit"
-            disabled={createMutation.isPending}
-            className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-          >
+          <Button size="lg"type="submit" disabled={createMutation.isPending}>
             {createMutation.isPending ? 'Đang tạo…' : 'Tạo phòng thi'}
-          </button>
+          </Button>
           <Link
             to="/exams"
             className="rounded-md border border-slate-300 px-5 py-2 text-sm text-slate-700 hover:bg-slate-50"

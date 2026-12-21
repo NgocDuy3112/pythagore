@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { MathText } from '../components/MathText'
 import { api, apiKeepalive, ApiError } from '../lib/api'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 interface StudentOption {
   key: number
@@ -415,13 +417,9 @@ export function ExamTakePage() {
             <div className={`text-right font-mono text-2xl font-bold tabular-nums ${timerUrgency}`}>
               {remainingMs === null ? '--:--' : formatClock(remainingMs)}
             </div>
-            <button
-              onClick={confirmSubmit}
-              disabled={submitMutation.isPending}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-            >
+            <Button size="lg"onClick={confirmSubmit} disabled={submitMutation.isPending}>
               {submitMutation.isPending ? 'Đang nộp…' : 'Nộp bài'}
-            </button>
+            </Button>
           </div>
         </div>
         {remainingMs !== null && remainingMs <= 300_000 && remainingMs > 0 && (
@@ -476,7 +474,7 @@ export function ExamTakePage() {
                           : 'border-slate-200 hover:bg-slate-50'
                       }`}
                     >
-                      <input
+                      <Input
                         type="radio"
                         name={`q-${question.examQuestionId}`}
                         checked={selected}
@@ -533,7 +531,7 @@ export function ExamTakePage() {
 
           {question.type === 'NumberInput' && (
             <div className="mt-4">
-              <input
+              <Input
                 className="w-full max-w-md rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 value={answers[question.examQuestionId] ?? ''}
                 onChange={(e) => setAnswer(question.examQuestionId, e.target.value)}
@@ -583,13 +581,9 @@ export function ExamTakePage() {
             ← Câu trước
           </button>
           {current >= data.questions.length - 1 ? (
-            <button
-              onClick={confirmSubmit}
-              disabled={submitMutation.isPending}
-              className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-            >
+            <Button size="lg"onClick={confirmSubmit} disabled={submitMutation.isPending}>
               Nộp bài
-            </button>
+            </Button>
           ) : (
             <button
               onClick={() => setCurrent((c) => Math.min(data.questions.length - 1, c + 1))}

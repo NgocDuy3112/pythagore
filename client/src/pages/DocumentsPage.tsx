@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { api, apiBlob, ApiError } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 interface DocumentDto {
   id: number
@@ -234,19 +237,16 @@ export function DocumentsPage() {
           <p className="mt-1 text-sm text-slate-500">{docs.length} tài liệu</p>
         </div>
         {canManage && (
-          <button
-            onClick={() => { setShowUpload(true); setError(null) }}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
-          >
+          <Button size="lg"onClick={() => { setShowUpload(true); setError(null) }}>
             ↑ Tải lên
-          </button>
+          </Button>
         )}
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error} <button className="underline" onClick={() => setError(null)}>đóng</button>
-        </div>
+        <Alert variant="destructive" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error} <Button variant="link"onClick={() => setError(null)}>đóng</Button>
+        </Alert>
       )}
 
       <div className="flex gap-6">
@@ -288,7 +288,7 @@ export function DocumentsPage() {
               }}
               className="mt-3 flex gap-1"
             >
-              <input
+              <Input
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
                 placeholder="+ Folder mới"
@@ -301,7 +301,7 @@ export function DocumentsPage() {
         <div className="min-w-0 flex-1">
           <div className="mb-3 flex flex-wrap gap-2">
             <form onSubmit={submitSearch}>
-              <input
+              <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Tìm tài liệu…"
@@ -396,7 +396,7 @@ export function DocumentsPage() {
             className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
           >
             <h2 className="mb-4 font-semibold">Tải tài liệu lên</h2>
-            <input
+            <Input
               ref={fileInputRef}
               type="file"
               required
@@ -410,12 +410,7 @@ export function DocumentsPage() {
             <p className="mt-1 text-xs text-slate-500">
               PDF, ảnh, Office, ZIP, TXT · tối đa 50MB
             </p>
-            <input
-              value={uploadName}
-              onChange={(e) => setUploadName(e.target.value)}
-              placeholder="Tên hiển thị"
-              className={`${inputClass} mt-3`}
-            />
+            <Input value={uploadName} onChange={(e) => setUploadName(e.target.value)} placeholder="Tên hiển thị" className="mt-3" />
             <div className="mt-3 flex gap-3">
               <select value={uploadFolder} onChange={(e) => setUploadFolder(e.target.value)} className={inputClass}>
                 <option value="">— Không folder —</option>
@@ -428,23 +423,14 @@ export function DocumentsPage() {
                 <option value="Public">Công khai</option>
               </select>
             </div>
-            <input
-              value={uploadTags}
-              onChange={(e) => setUploadTags(e.target.value)}
-              placeholder="Tags, cách nhau bởi dấu phẩy (vd: hàm số, lớp10)"
-              className={`${inputClass} mt-3`}
-            />
+            <Input value={uploadTags} onChange={(e) => setUploadTags(e.target.value)} placeholder="Tags, cách nhau bởi dấu phẩy (vd: hàm số, lớp10)" className="mt-3" />
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={closeUpload} className="rounded-md px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">
+              <Button variant="ghost"type="button" onClick={closeUpload}>
                 Huỷ
-              </button>
-              <button
-                type="submit"
-                disabled={uploadMutation.isPending || !uploadFile}
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-              >
+              </Button>
+              <Button size="lg"type="submit" disabled={uploadMutation.isPending || !uploadFile}>
                 {uploadMutation.isPending ? 'Đang tải…' : 'Tải lên'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>
@@ -458,7 +444,7 @@ export function DocumentsPage() {
             className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
           >
             <h2 className="mb-4 font-semibold">Sửa tài liệu</h2>
-            <input value={editName} onChange={(e) => setEditName(e.target.value)} className={inputClass} />
+            <Input value={editName} onChange={(e) => setEditName(e.target.value)} />
             <div className="mt-3 flex gap-3">
               <select value={editFolder} onChange={(e) => setEditFolder(e.target.value)} className={inputClass}>
                 <option value="">— Không folder —</option>
@@ -471,23 +457,14 @@ export function DocumentsPage() {
                 <option value="Public">Công khai</option>
               </select>
             </div>
-            <input
-              value={editTags}
-              onChange={(e) => setEditTags(e.target.value)}
-              placeholder="Tags, cách nhau bởi dấu phẩy"
-              className={`${inputClass} mt-3`}
-            />
+            <Input value={editTags} onChange={(e) => setEditTags(e.target.value)} placeholder="Tags, cách nhau bởi dấu phẩy" className="mt-3" />
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setEditing(null)} className="rounded-md px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">
+              <Button variant="ghost"type="button" onClick={() => setEditing(null)}>
                 Huỷ
-              </button>
-              <button
-                type="submit"
-                disabled={updateMutation.isPending}
-                className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-              >
+              </Button>
+              <Button size="lg"type="submit" disabled={updateMutation.isPending}>
                 Lưu
-              </button>
+              </Button>
             </div>
           </form>
         </div>

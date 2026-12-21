@@ -3,6 +3,10 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
+import { Alert } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 export interface ExamRoomDto {
   id: number
@@ -32,8 +36,6 @@ const STATUS_LABEL: Record<string, string> = {
   Closed: 'Đã đóng',
 }
 
-const inputClass =
-  'w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500'
 
 function readError(err: unknown): string {
   if (err instanceof ApiError) return err.serverMessage ?? `Lỗi ${err.status}`
@@ -101,9 +103,9 @@ function MockCard() {
            22 câu ·90 phút ·12+4+6 · thang điểm10
           </p>
         </div>
-        <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-medium text-indigo-700">
+        <Badge className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-medium text-indigo-700">
           {used}/{limit} lần hôm nay
-        </span>
+        </Badge>
       </div>
 
       {summary && summary.enabled && setSize < 22 && (
@@ -117,7 +119,7 @@ function MockCard() {
         </p>
       )}
       {error && (
-        <div className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        <Alert variant="destructive" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</Alert>
       )}
 
       <button
@@ -173,35 +175,18 @@ function JoinCard() {
       <form onSubmit={submit} className="mt-4 space-y-3">
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Mã phòng</label>
-          <input
-            className={`${inputClass} text-center font-mono text-lg tracking-widest uppercase`}
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="VD: K7M2QX"
-            maxLength={16}
-            autoFocus
-          />
+          <Input className="text-center font-mono text-lg tracking-widest uppercase" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="VD: K7M2QX" maxLength={16} autoFocus />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-slate-700">Mật khẩu</label>
-          <input
-            type="password"
-            className={inputClass}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Mật khẩu phòng thi"
-          />
+          <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mật khẩu phòng thi" />
         </div>
         {error && (
-          <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+          <Alert variant="destructive" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</Alert>
         )}
-        <button
-          type="submit"
-          disabled={joinMutation.isPending}
-          className="w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-        >
+        <Button size="lg" className="w-full"type="submit" disabled={joinMutation.isPending}>
           {joinMutation.isPending ? 'Đang vào phòng…' : 'Vào phòng thi'}
-        </button>
+        </Button>
       </form>
     </div>
   )
@@ -268,13 +253,9 @@ function RoomRow({ room, onChanged }: { room: ExamRoomDto; onChanged: () => void
             Kết quả
           </Link>
           {room.status !== 'Closed' && (
-            <button
-              onClick={confirmClose}
-              disabled={closeMutation.isPending}
-              className="rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
-            >
+            <Button variant="destructive"onClick={confirmClose} disabled={closeMutation.isPending}>
               Đóng phòng
-            </button>
+            </Button>
           )}
         </div>
         {error && <div className="mt-1 text-xs text-red-600">{error}</div>}
@@ -329,9 +310,9 @@ export function ExamsPage() {
       </div>
 
       {roomsQuery.isError && (
-        <div className="mb-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
+        <Alert variant="destructive" className="mb-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">
           {readError(roomsQuery.error)}
-        </div>
+        </Alert>
       )}
 
       {rooms.length === 0 && !roomsQuery.isLoading ? (

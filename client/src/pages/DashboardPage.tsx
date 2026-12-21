@@ -1,4 +1,5 @@
 import { useAuth } from '../auth/AuthContext'
+import { Badge } from '@/components/ui/badge'
 
 interface ModuleCard {
   title: string
@@ -59,9 +60,9 @@ export function DashboardPage() {
           >
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">{card.title}</h2>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
+              <Badge className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
                 {card.phase}
-              </span>
+              </Badge>
             </div>
             <p className="mt-1 text-sm text-slate-500">{card.desc}</p>
             <div

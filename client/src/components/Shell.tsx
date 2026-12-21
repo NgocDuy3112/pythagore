@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { Button } from '@/components/ui/button'
 
 const NAV: { to: string; label: string; roles: string[] }[] = [
   { to: '/documents', label: 'Tài liệu', roles: ['Teacher', 'Admin', 'Student'] },
@@ -51,12 +52,9 @@ export function Shell() {
                 {user?.roles.join(', ')}
               </span>
             </span>
-            <button
-              onClick={handleLogout}
-              className="rounded-md border border-slate-200 px-3 py-1.5 text-slate-600 hover:bg-slate-100"
-            >
+            <Button variant="outline"onClick={handleLogout}>
               Đăng xuất
-            </button>
+            </Button>
           </div>
         </div>
       </header>

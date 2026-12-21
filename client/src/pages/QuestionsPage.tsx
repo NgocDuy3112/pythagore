@@ -3,6 +3,10 @@ import { useRef, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
 import { MathText } from '../components/MathText'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 
 interface OptionDto {
   id: number
@@ -328,31 +332,22 @@ export function QuestionsPage() {
         </div>
         <div className="flex gap-2">
           {canManage && selected.length > 0 && (
-            <button
-              onClick={() => {
-                if (window.confirm(`Xoá ${selected.length} câu đã chọn?`))
-                  bulkDeleteMutation.mutate(selected)
-              }}
-              className="rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
-            >
+            <Button variant="destructive" onClick={() => { if (window.confirm(`Xoá ${selected.length} câu đã chọn?`)) bulkDeleteMutation.mutate(selected) }}>
               Xoá {selected.length} đã chọn
-            </button>
+            </Button>
           )}
           {canManage && (
-            <button
-              onClick={() => { setDraft(emptyDraft()); setError(null) }}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
-            >
+            <Button size="lg"onClick={() => { setDraft(emptyDraft()); setError(null) }}>
               + Tạo câu hỏi
-            </button>
+            </Button>
           )}
         </div>
       </div>
 
       {error && (
-        <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error} <button className="underline" onClick={() => setError(null)}>đóng</button>
-        </div>
+        <Alert variant="destructive" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error} <Button variant="link"onClick={() => setError(null)}>đóng</Button>
+        </Alert>
       )}
 
       <div className="flex gap-6">
@@ -395,7 +390,7 @@ export function QuestionsPage() {
               }}
               className="mt-3"
             >
-              <input
+              <Input
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
                 placeholder="+ Folder mới"
@@ -414,7 +409,7 @@ export function QuestionsPage() {
                 setPage(1)
               }}
             >
-              <input
+              <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Tìm nội dung…"
@@ -473,7 +468,7 @@ export function QuestionsPage() {
                   <tr key={q.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
                     {canManage && (
                       <td className="px-3 py-3">
-                        <input
+                        <Input
                           type="checkbox"
                           checked={selected.includes(q.id)}
                           onChange={() => toggleSelect(q.id)}
@@ -688,7 +683,7 @@ export function QuestionsPage() {
                     >
                       🖼 Ảnh
                     </button>
-                    <input
+                    <Input
                       ref={imageInputRef}
                       type="file"
                       accept=".png,.jpg,.jpeg,.webp"
@@ -700,14 +695,7 @@ export function QuestionsPage() {
                       }}
                     />
                   </div>
-                  <textarea
-                    ref={statementRef}
-                    value={draft.statement}
-                    onChange={(e) => setDraft({ ...draft, statement: e.target.value })}
-                    placeholder="Nội dung câu hỗ trợ Markdown + KaTeX ($$...$$)"
-                    rows={7}
-                    className={inputClass}
-                  />
+                  <Textarea ref={statementRef} value={draft.statement} onChange={(e) => setDraft({ ...draft, statement: e.target.value })} placeholder="Nội dung câu hỗ trợ Markdown + KaTeX ($$...$$)" rows={7} />
                 </div>
 
                 {draft.type === 'SingleChoice' && (
@@ -717,7 +705,7 @@ export function QuestionsPage() {
                     </div>
                     {draft.options.map((o, i) => (
                       <div key={i} className="flex items-center gap-2">
-                        <input
+                        <Input
                           type="radio"
                           name="correct-option"
                           checked={o.correct}
@@ -725,19 +713,7 @@ export function QuestionsPage() {
                           title="Đáp án đúng"
                         />
                         <span className="w-4 text-sm font-semibold">{letters[i]}</span>
-                        <input
-                          value={o.text}
-                          onChange={(e) =>
-                            setDraft({
-                              ...draft,
-                              options: draft.options.map((x, j) =>
-                                j === i ? { ...x, text: e.target.value } : x,
-                              ),
-                            })
-                          }
-                          placeholder={`Phương án ${letters[i]}`}
-                          className={inputClass}
-                        />
+                        <Input value={o.text} onChange={(e) => setDraft({ ...draft, options: draft.options.map((x, j) => j === i ? { ...x, text: e.target.value } : x, ), }) } placeholder={`Phương án ${letters[i]}`} />
                       </div>
                     ))}
                   </div>
@@ -751,19 +727,7 @@ export function QuestionsPage() {
                     {draft.options.map((o, i) => (
                       <div key={i} className="flex items-center gap-2">
                         <span className="text-sm font-semibold">({String.fromCharCode(97 + i)})</span>
-                        <input
-                          value={o.text}
-                          onChange={(e) =>
-                            setDraft({
-                              ...draft,
-                              options: draft.options.map((x, j) =>
-                                j === i ? { ...x, text: e.target.value } : x,
-                              ),
-                            })
-                          }
-                          placeholder={`Ý ${i + 1}`}
-                          className={inputClass}
-                        />
+                        <Input value={o.text} onChange={(e) => setDraft({ ...draft, options: draft.options.map((x, j) => j === i ? { ...x, text: e.target.value } : x, ), }) } placeholder={`Ý ${i + 1}`} />
                         <div className="flex gap-1 text-xs">
                           <button
                             type="button"
@@ -802,24 +766,13 @@ export function QuestionsPage() {
                 {draft.type === 'NumberInput' && (
                   <label className="block text-sm">
                     Đáp án (tối đa 50 ký tự)
-                    <input
-                      value={draft.correctValue}
-                      onChange={(e) => setDraft({ ...draft, correctValue: e.target.value })}
-                      placeholder="VD: 0.5  (chấp nhận 0,5)"
-                      maxLength={50}
-                      className={inputClass}
-                    />
+                    <Input value={draft.correctValue} onChange={(e) => setDraft({ ...draft, correctValue: e.target.value })} placeholder="VD: 0.5 (chấp nhận 0,5)" maxLength={50} />
                   </label>
                 )}
 
                 <label className="block text-sm">
                   Lời giải (tùy chọn — hiển thị cho giáo viên)
-                  <textarea
-                    value={draft.solution}
-                    onChange={(e) => setDraft({ ...draft, solution: e.target.value })}
-                    rows={3}
-                    className={inputClass}
-                  />
+                  <Textarea value={draft.solution} onChange={(e) => setDraft({ ...draft, solution: e.target.value })} rows={3} />
                 </label>
 
                 <div className="flex gap-3">
@@ -868,20 +821,12 @@ export function QuestionsPage() {
             </div>
 
             <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDraft(null)}
-                className="rounded-md px-4 py-2 text-sm text-slate-600 hover:bg-slate-100"
-              >
+              <Button variant="ghost"type="button" onClick={() => setDraft(null)}>
                 Huỷ
-              </button>
-              <button
-                type="submit"
-                disabled={saveMutation.isPending}
-                className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-              >
+              </Button>
+              <Button size="lg"type="submit" disabled={saveMutation.isPending}>
                 {saveMutation.isPending ? 'Đang lưu…' : 'Lưu câu hỏi'}
-              </button>
+              </Button>
             </div>
           </form>
         </div>

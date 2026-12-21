@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Fragment, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../lib/api'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 interface UserItem {
   id: string
@@ -146,22 +149,19 @@ export function AdminUsersPage() {
           <h1 className="text-xl font-bold">Quản lý tài khoản</h1>
           <p className="mt-1 text-sm text-slate-500">{usersQuery.data?.total ?? 0} tài khoản</p>
         </div>
-        <button
-          onClick={() => { setShowCreate(!showCreate); setFormError(null) }}
-          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
-        >
+        <Button size="lg"onClick={() => { setShowCreate(!showCreate); setFormError(null) }}>
           {showCreate ? 'Đóng' : '+ Tạo tài khoản'}
-        </button>
+        </Button>
       </div>
 
       <form onSubmit={submitSearch} className="mb-4 flex gap-2">
-        <input
+        <Input
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Tìm theo tên / email…"
           className="w-72 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
         />
-        <button type="submit" className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">Tìm</button>
+        <Button variant="outline"type="submit">Tìm</Button>
       </form>
 
       {showCreate && (
@@ -169,22 +169,22 @@ export function AdminUsersPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <label className="text-sm">
               Tên đăng nhập *
-              <input required minLength={3} value={form.userName} onChange={(e) => setForm({ ...form, userName: e.target.value })}
+              <Input required minLength={3} value={form.userName} onChange={(e) => setForm({ ...form, userName: e.target.value })}
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
             </label>
             <label className="text-sm">
               Mật khẩu *
-              <input required type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
+              <Input required type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
             </label>
             <label className="text-sm">
               Email
-              <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
+              <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
             </label>
             <label className="text-sm">
               Tên hiển thị
-              <input value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })}
+              <Input value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })}
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
             </label>
             <div className="text-sm">
@@ -192,7 +192,7 @@ export function AdminUsersPage() {
               <div className="mt-2 flex gap-4">
                 {ALL_ROLES.map((role) => (
                   <label key={role} className="flex items-center gap-1.5">
-                    <input type="checkbox" checked={form.roles.includes(role)}
+                    <Input type="checkbox" checked={form.roles.includes(role)}
                       onChange={() => toggleRole(form.roles, role, (roles) => setForm({ ...form, roles }))} />
                     {role}
                   </label>
@@ -201,18 +201,17 @@ export function AdminUsersPage() {
             </div>
           </div>
           {formError && <p className="mt-3 text-sm text-red-600">{formError}</p>}
-          <button type="submit" disabled={createMutation.isPending}
-            className="mt-4 rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50">
+          <Button size="lg" className="mt-4"type="submit" disabled={createMutation.isPending}>
             {createMutation.isPending ? 'Đang tạo…' : 'Tạo tài khoản'}
-          </button>
+          </Button>
         </form>
       )}
 
       {rowError && (
-        <div className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <Alert variant="destructive" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {rowError}{' '}
-          <button className="underline" onClick={() => setRowError(null)}>đóng</button>
-        </div>
+          <Button variant="link"onClick={() => setRowError(null)}>đóng</Button>
+        </Alert>
       )}
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -260,17 +259,17 @@ export function AdminUsersPage() {
                     <td colSpan={5} className="px-4 py-3">
                       <div className="flex flex-wrap items-end gap-3">
                         <label className="text-xs">Email
-                          <input value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                          <Input value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
                             className="ml-2 rounded-md border border-slate-300 px-2 py-1.5 text-sm" />
                         </label>
                         <label className="text-xs">Tên hiển thị
-                          <input value={editForm.displayName} onChange={(e) => setEditForm({ ...editForm, displayName: e.target.value })}
+                          <Input value={editForm.displayName} onChange={(e) => setEditForm({ ...editForm, displayName: e.target.value })}
                             className="ml-2 rounded-md border border-slate-300 px-2 py-1.5 text-sm" />
                         </label>
                         <div className="flex gap-3 text-xs">
                           {ALL_ROLES.map((role) => (
                             <label key={role} className="flex items-center gap-1">
-                              <input type="checkbox" checked={editForm.roles.includes(role)}
+                              <Input type="checkbox" checked={editForm.roles.includes(role)}
                                 onChange={() => toggleRole(editForm.roles, role, (roles) => setEditForm({ ...editForm, roles }))} />
                               {role}
                             </label>
@@ -289,7 +288,7 @@ export function AdminUsersPage() {
                     <td colSpan={5} className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <span className="text-xs font-medium">Mật khẩu mới cho {user.userName}:</span>
-                        <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+                        <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
                           className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" />
                         <button onClick={() => passwordMutation.mutate({ id: user.id, password: newPassword })}
                           disabled={passwordMutation.isPending || newPassword.length < 6}

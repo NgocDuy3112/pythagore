@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { MathText } from '../components/MathText'
 import { api, ApiError } from '../lib/api'
 import type { ExamRoomDto } from './ExamsPage'
+import { Button } from '@/components/ui/button'
 
 interface TeacherResultRow {
   attemptId: number
@@ -215,13 +216,9 @@ export function ExamResultsPage() {
                   : 'Đã đóng'}
             </span>
             {room.status !== 'Closed' && (
-              <button
-                onClick={confirmClose}
-                disabled={closeMutation.isPending}
-                className="rounded-md border border-red-200 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
-              >
+              <Button variant="destructive"onClick={confirmClose} disabled={closeMutation.isPending}>
                 Đóng phòng ngay
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -298,20 +295,9 @@ export function ExamResultsPage() {
                           >
                             {expanded === attempt.attemptId ? 'Ẩn' : 'Chi tiết'}
                           </button>
-                          <button
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  `Cho ${attempt.studentName} làm lại? Bài làm hiện tại sẽ bị xoá.`,
-                                )
-                              )
-                                resetMutation.mutate(attempt.attemptId)
-                            }}
-                            disabled={resetMutation.isPending}
-                            className="rounded-md border border-slate-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50 disabled:opacity-50"
-                          >
+                          <Button variant="destructive" onClick={() => { if ( window.confirm( `Cho ${attempt.studentName} làm lại? Bài làm hiện tại sẽ bị xoá.`, ) ) resetMutation.mutate(attempt.attemptId) }} disabled={resetMutation.isPending}>
                             Cho làm lại
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>

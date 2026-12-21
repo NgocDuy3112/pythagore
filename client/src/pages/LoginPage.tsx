@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, ApiError } from '../lib/api'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 const DEMO_ACCOUNTS = [
   { userName: 'admin', password: 'Admin@123', role: 'Admin' },
@@ -99,36 +101,18 @@ export function LoginPage() {
             <form onSubmit={handleLogin}>
               <label className="block text-sm font-medium text-slate-700">
                 Tên đăng nhập
-                <input
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  autoComplete="username"
-                  autoFocus
-                  required
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
+                <Input value={userName} onChange={(e) => setUserName(e.target.value)} autoComplete="username" autoFocus required className="mt-1" />
               </label>
               <label className="mt-4 block text-sm font-medium text-slate-700">
                 Mật khẩu
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
+                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required className="mt-1" />
               </label>
 
               {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="mt-5 w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-              >
+              <Button size="lg" className="mt-5 w-full"type="submit" disabled={submitting}>
                 {submitting ? 'Đang đăng nhập…' : 'Đăng nhập'}
-              </button>
+              </Button>
 
               {(providers.google || providers.microsoft) && (
                 <>
@@ -164,46 +148,22 @@ export function LoginPage() {
             <form onSubmit={handleRegister}>
               <label className="block text-sm font-medium text-slate-700">
                 Email
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  autoFocus
-                  required
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
+                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" autoFocus required className="mt-1" />
               </label>
               <label className="mt-4 block text-sm font-medium text-slate-700">
                 Tên hiển thị
-                <input
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
+                <Input value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="mt-1" />
               </label>
               <label className="mt-4 block text-sm font-medium text-slate-700">
                 Mật khẩu
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
-                  required
-                  minLength={6}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
+                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required minLength={6} className="mt-1" />
               </label>
 
               {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
 
-              <button
-                type="submit"
-                disabled={submitting}
-                className="mt-5 w-full rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-              >
+              <Button size="lg" className="mt-5 w-full"type="submit" disabled={submitting}>
                 {submitting ? 'Đang đăng ký…' : 'Đăng ký tài khoản Học sinh'}
-              </button>
+              </Button>
               <p className="mt-3 text-xs text-slate-500">
                 Tài khoản Học sinh tự đăng ký · Giáo viên/Admin do quản trị viên tạo
               </p>
