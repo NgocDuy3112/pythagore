@@ -42,7 +42,6 @@ Biến trong `.env` (bản thật, gitignore; `.env.example` là mẫu có commi
 
 1. **Google**: [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials) → tạo **OAuth client ID (Web application)** → Redirect URI:
    - `http://localhost:8088/api/auth/callback/google` (compose)
-   - `http://localhost:5173/api/auth/callback/google` (dev local)
 2. **Microsoft**: [portal.azure.com](https://portal.azure.com) → App registrations → tạo mới với tài khoản **Personal Microsoft accounts** → Redirect URI (Web):
    - `http://localhost:8088/api/auth/callback/microsoft`
    - `http://localhost:5173/api/auth/callback/microsoft`
@@ -52,21 +51,6 @@ Luồng: nút đăng nhập → `/api/auth/external/{provider}` → OAuth → ca
 tìm/tạo tài khoản (**mới = role Student**) → mã 1 lần → SPA `/auth-callback` → JWT. Tài khoản
 cùng email đã có sẵn sẽ được **link** (không tạo trùng). **Prod bắt buộc HTTPS** (Phase 6) —
 provider không cho redirect `http://`.
-
-## Phát triển local
-
-```bash
-# Backend (cần Postgres local, db "pythagore")
-cp server/Pythagore.Api/appsettings.Development.example.json \
-   server/Pythagore.Api/appsettings.Development.json   # JWT secret + mật khẩu seed local (gitignore)
-cd server && dotnet run --project Pythagore.Api        # → http://localhost:5238
-
-# Frontend (tách process, proxy /api sang backend)
-cd client && npm install && npm run dev                # → http://localhost:5173
-```
-
-> `appsettings.Development.json` chứa JWT secret + seed local (`Admin@123`…) — **chỉ environment
-> Development đọc file này**, Production không đọc. Fresh clone chưa có → làm bước `cp` ở trên.
 
 ## Test
 
