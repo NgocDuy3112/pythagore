@@ -75,7 +75,7 @@ function readError(err: unknown): string {
   return 'Không kết nối được máy chủ'
 }
 
-export function ProgressPage() {
+export function ProgressSection() {
   const query = useQuery({
     queryKey: ['me-stats'],
     queryFn: () => api<StatsResponse>('/api/me/stats'),
@@ -97,8 +97,8 @@ export function ProgressPage() {
   if (overall.total === 0) {
     return (
       <div>
-        <h1 className="text-xl font-bold">Tiến bộ</h1>
-        <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+        <h2 className="text-lg font-semibold">Tiến bộ</h2>
+        <div className="mt-4 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
           Chưa có dữ liệu — làm bài phòng thi hoặc thi thử để tích luỹ số liệu.
         </div>
       </div>
@@ -120,7 +120,7 @@ export function ProgressPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold">Tiến bộ</h1>
+      <h2 className="text-lg font-semibold">Tiến bộ</h2>
       <p className="mt-1 text-sm text-slate-500">
         Chỉ tính lần đầu trả lời mỗi câu — làm lại không làm % thay đổi.
       </p>

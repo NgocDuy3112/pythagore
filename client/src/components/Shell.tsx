@@ -5,7 +5,7 @@ const NAV: { to: string; label: string; roles: string[] }[] = [
   { to: '/documents', label: 'Tài liệu', roles: ['Teacher', 'Admin', 'Student'] },
   { to: '/questions', label: 'Câu hỏi', roles: ['Teacher', 'Admin', 'Student'] },
   { to: '/exams', label: 'Phòng thi', roles: ['Teacher', 'Admin', 'Student'] },
-  { to: '/progress', label: 'Tiến bộ', roles: ['Student'] },
+  { to: '/profile', label: 'Trang cá nhân', roles: ['Teacher', 'Admin', 'Student'] },
   { to: '/teacher', label: 'Giáo viên', roles: ['Teacher', 'Admin'] },
   { to: '/student', label: 'Học sinh', roles: ['Student', 'Admin'] },
   { to: '/admin', label: 'Quản trị', roles: ['Admin'] },
