@@ -84,8 +84,11 @@ merge sang `main` · `feature/<tên>` cắt từ `stage`.
 
 ## TODO
 
-- [ ] **Phase4.5 — Gamification**: Daily Challenge5 câu/ngày + streak + rank tuần · Thi thử
-      22 câu/90 phút theo cấu trúc TN THPT2025 (12+4+6, thang10) · trang “Tiến bộ”
+- [x] **Phase4.5 — Thi thử**:22 câu/90 phút cấu trúc TN THPT2025 (12+4+6, thang10),
+      limit2 lần/ngày (giờ VN), dùng chung engine phòng thi — **xong**
+- [x] **Phase4.5 — Trang “Tiến bộ”**: % đúng theo mảng, biểu đồ8 tuần (recharts),
+      mức thành thạo — **xong**
+- [ ] **Phase4.5 — Daily Challenge**:5 câu/ngày + streak + rank tuần (còn lại)
 - [ ] **Phase5 — Bài code + Judge**: judge worker hoàn chỉnh (queue `SKIP LOCKED`, Docker
       sandbox,6 verdict AC/WA/TLE/MLE/RE/CE), GV tạo bài + upload zip `NN.in/NN.out`,
      2 chế độ điểm (`PercentTests` / `AllOrNothing`) — spike16/16 đã có
@@ -106,8 +109,8 @@ merge sang `main` · `feature/<tên>` cắt từ `stage`.
 │   │   ├── Identity/             # auth, RBAC, OAuth                          ✅
 │   │   ├── Documents/            # upload, folder/tag, phân quyền, xem trước   ✅
 │   │   ├── QuestionBank/         #3 kiểu câu, Domain12 mảng, KaTeX             ✅
-│   │   ├── Assessment/           # phòng thi: snapshot đề, autosave, chấm      ✅
-│   │   ├── Challenge/            # daily challenge, thi thử                    ⏳
+│   │   ├── Assessment/           # phòng thi + thi thử (Kind Room|Mock)        ✅
+│   │   ├── Challenge/            # thống kê tiến bộ ✅ · daily challenge ⏳
 │   │   └── CodeTasks/            # bài code → queue judge                      ⏳
 │   ├── Pythagore.Judge/          # worker chấm bài (Docker sandbox)            ⏳
 │   └── Pythagore.Tests/          # xUnit —168 test
