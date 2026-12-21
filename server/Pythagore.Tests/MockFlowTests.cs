@@ -22,13 +22,19 @@ public class MockFlowTests : IClassFixture<ApiFactory>
         return client;
     }
 
-    private async Task<HttpClient> NewStudentAsync()
+    private async Task<string> RegisterStudentAsync()
     {
         var client = _factory.CreateClient();
         var email = $"mock{Guid.NewGuid():N}@pythagore.test";
         var register = await client.PostAsJsonAsync("/api/auth/register",
             new { email, password = "Student@123", displayName = "HS Mock" });
         Assert.Equal(HttpStatusCode.Created, register.StatusCode);
+        return email;
+    }
+
+    private async Task<HttpClient> LoginAsAsync(string email)
+    {
+        var client = _factory.CreateClient();
         var login = await client.PostAsJsonAsync("/api/auth/login",
             new { userName = email, password = "Student@123" });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
@@ -37,6 +43,8 @@ public class MockFlowTests : IClassFixture<ApiFactory>
             new AuthenticationHeaderValue("Bearer", doc.RootElement.GetProperty("accessToken").GetString());
         return client;
     }
+
+    private async Task<HttpClient> NewStudentAsync() => await LoginAsAsync(await RegisterStudentAsync());
 
     private static async Task<JsonElement> Body(HttpResponseMessage response) =>
         JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
@@ -186,6 +194,55 @@ public class MockFlowTests : IClassFixture<ApiFactory>
 
         var summary = await Body(await student.GetAsync("/api/mock/summary"));
         Assert.Equal(1, summary.GetProperty("attemptsUsedToday").GetInt32());
+    }
+
+    [Fact]
+    public async Task Resume_after_disconnect_keeps_answers_in_new_session()
+    {
+        var teacher = await LoginAsync("teacher", "Teacher@123");
+        var email = await RegisterStudentAsync();
+        await CreateAsync(teacher, 2, i => SingleChoice($"resume câu {i}", "KhaoSatHamSo", 0));
+
+        var session1 = await LoginAsAsync(email);
+        var start = await session1.PostAsync("/api/mock/attempts", null);
+        Assert.Equal(HttpStatusCode.OK, start.StatusCode);
+        var attempt = await Body(start);
+        var attemptId = attempt.GetProperty("attemptId").GetInt32();
+        var order = attempt.GetProperty("questions").EnumerateArray()
+            .Select(q => q.GetProperty("examQuestionId").GetInt32())
+            .ToArray();
+
+        var firstQuestion = attempt.GetProperty("questions").EnumerateArray().First();
+        var save = await session1.PutAsJsonAsync($"/api/exams/attempts/{attemptId}/draft", new
+        {
+            answers = new[]
+            {
+                new
+                {
+                    examQuestionId = firstQuestion.GetProperty("examQuestionId").GetInt32(),
+                    value = firstQuestion.GetProperty("type").GetString() == "TrueFalse" ? "1111" : "1"
+                }
+            }
+        });
+        Assert.Equal(HttpStatusCode.OK, save.StatusCode);
+
+        var session2 = await LoginAsAsync(email);
+        var resumed = await Body(await session2.GetAsync($"/api/exams/attempts/{attemptId}"));
+
+        Assert.Equal("InProgress", resumed.GetProperty("status").GetString());
+        Assert.Equal(1, resumed.GetProperty("answeredCount").GetInt32());
+        var resumedOrder = resumed.GetProperty("questions").EnumerateArray()
+            .Select(q => q.GetProperty("examQuestionId").GetInt32())
+            .ToArray();
+        Assert.Equal(order, resumedOrder);
+        Assert.Equal("1", resumed.GetProperty("questions").EnumerateArray().First()
+            .GetProperty("yourValue").GetString());
+
+        var submit = await session2.PostAsync($"/api/exams/attempts/{attemptId}/submit", null);
+        Assert.Equal(HttpStatusCode.OK, submit.StatusCode);
+        var result = await Body(submit);
+        Assert.Equal("Submitted", result.GetProperty("status").GetString());
+        Assert.True(result.GetProperty("score").GetDecimal() >= 0);
     }
 
     [Fact]

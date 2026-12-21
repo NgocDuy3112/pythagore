@@ -77,7 +77,9 @@ cd server && dotnet test      #168 test: unit + tích hợp
 cd client && npm run build    # tsc + vite build
 ```
 
-UI tests (Playwright) nằm ở `client/tests/` — local, không push.
+Test local (không push): UI Playwright `client/tests/` (smoke · flows · resilience) ·
+`bash tests/resilience.sh` — test restart API/Postgres + worker tự nộp khi client treo
+(~3 phút, cần compose đang chạy).
 
 **Nhánh:** `main` = production (không commit trực tiếp) · `stage` = tích hợp, test xanh mới
 merge sang `main` · `feature/<tên>` cắt từ `stage`.

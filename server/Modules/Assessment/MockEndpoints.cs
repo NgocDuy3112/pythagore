@@ -38,6 +38,11 @@ public static class MockEndpoints
             ? value
             : ExamRules.MockAttemptsPerDayDefault;
 
+    private static int DurationMinutes(IConfiguration config) =>
+        int.TryParse(config["Mock:DurationMinutes"], out var value) && value >= 0
+            ? value
+            : ExamRules.MockDurationMinutes;
+
     private static async Task<int> UsedTodayAsync(AssessmentDbContext db, string userId, DateTime now, CancellationToken ct)
     {
         var dayStart = ExamRules.VnDayStartUtc(now);
@@ -96,7 +101,7 @@ public static class MockEndpoints
             UserId = userId,
             StudentName = DisplayName(http),
             StartedAt = now,
-            DeadlineAt = now.AddMinutes(ExamRules.MockDurationMinutes),
+            DeadlineAt = now.AddMinutes(DurationMinutes(config)),
             Status = AttemptStatus.InProgress,
             QuestionSet = SnapshotJson.SerializeSet(set)
         };

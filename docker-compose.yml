@@ -25,6 +25,8 @@ services:
       Seed__AdminPassword: ${SEED_ADMIN_PASSWORD}
       Seed__TeacherPassword: ${SEED_TEACHER_PASSWORD}
       Seed__StudentPassword: ${SEED_STUDENT_PASSWORD}
+      Mock__DurationMinutes: ${MOCK_DURATION_MINUTES:-90}
+      Mock__AttemptsPerDay: ${MOCK_ATTEMPTS_PER_DAY:-2}
       Auth__SpaBaseUrl: ${AUTH_SPA_BASE_URL:-http://localhost:8088}
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
