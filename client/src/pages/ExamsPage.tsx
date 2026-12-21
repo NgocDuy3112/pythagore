@@ -51,6 +51,93 @@ function formatRange(opensAt: string, closesAt: string): string {
   return `${fmt(opensAt)} → ${fmt(closesAt)}`
 }
 
+interface MockSummary {
+  attemptsUsedToday: number
+  limit: number
+  poolTotal: number
+  singleChoice: number
+  trueFalse: number
+  numberInput: number
+  enabled: boolean
+}
+
+const MOCK_QUOTA = [
+  { type: 'Trắc nghiệm', quota: 12, count: (s: MockSummary) => s.singleChoice },
+  { type: 'Đúng/Sai', quota: 4, count: (s: MockSummary) => s.trueFalse },
+  { type: 'Trả lời ngắn', quota: 6, count: (s: MockSummary) => s.numberInput },
+]
+
+function MockCard() {
+  const navigate = useNavigate()
+  const [error, setError] = useState<string | null>(null)
+
+  const summaryQuery = useQuery({
+    queryKey: ['mock-summary'],
+    queryFn: () => api<MockSummary>('/api/mock/summary'),
+  })
+
+  const startMutation = useMutation({
+    mutationFn: () =>
+      api<{ attemptId: number }>('/api/mock/attempts', { method: 'POST' }),
+    onSuccess: (data) => navigate(`/exams/take/${data.attemptId}`),
+    onError: (err) => setError(readError(err)),
+  })
+
+  const summary = summaryQuery.data
+  const used = summary?.attemptsUsedToday ?? 0
+  const limit = summary?.limit ?? 2
+  const remaining = limit - used
+  const setSize = summary
+    ? MOCK_QUOTA.reduce((sum, part) => sum + Math.min(part.quota, part.count(summary)), 0)
+    : 0
+  const disabled = !summary || !summary.enabled || remaining <= 0
+
+  return (
+    <div className="mx-auto mb-8 max-w-md rounded-xl border border-indigo-200 bg-indigo-50/50 p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Thi thử tốt nghiệp THPT2025</h2>
+          <p className="mt-1 text-sm text-slate-600">
+           22 câu ·90 phút ·12+4+6 · thang điểm10
+          </p>
+        </div>
+        <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-medium text-indigo-700">
+          {used}/{limit} lần hôm nay
+        </span>
+      </div>
+
+      {summary && summary.enabled && setSize < 22 && (
+        <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-700">
+          Ngân hàng chưa đủ dạng — bộ hôm nay lấy được {setSize} câu.
+        </p>
+      )}
+      {summary && !summary.enabled && (
+        <p className="mt-3 rounded-md bg-slate-100 px-3 py-2 text-xs text-slate-500">
+          Chưa có câu hỏi Public — chưa mở nút thi thử.
+        </p>
+      )}
+      {error && (
+        <div className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+      )}
+
+      <button
+        onClick={() => {
+          setError(null)
+          startMutation.mutate()
+        }}
+        disabled={disabled || startMutation.isPending}
+        className="mt-4 w-full rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+      >
+        {startMutation.isPending
+          ? 'Đang tạo bộ đề…'
+          : remaining <= 0
+            ? 'Đã dùng hết lần thi thử hôm nay'
+            : 'Bắt đầu thi thử'}
+      </button>
+    </div>
+  )
+}
+
 function JoinCard() {
   const navigate = useNavigate()
   const [code, setCode] = useState('')
@@ -213,7 +300,10 @@ export function ExamsPage() {
     return (
       <div>
         <h1 className="mb-1 text-xl font-bold">Phòng thi</h1>
-        <p className="mb-6 text-sm text-slate-500">Nhập mã phòng để bắt đầu làm bài.</p>
+        <p className="mb-6 text-sm text-slate-500">
+          Thi thử hoặc nhập mã phòng của giáo viên để làm bài.
+        </p>
+        <MockCard />
         <JoinCard />
       </div>
     )

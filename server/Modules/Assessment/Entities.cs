@@ -13,6 +13,12 @@ public enum AttemptStatus
     Submitted
 }
 
+public enum AttemptKind
+{
+    Room,
+    Mock
+}
+
 public class ExamRoom
 {
     public int Id { get; set; }
@@ -44,8 +50,10 @@ public class ExamQuestion
 public class ExamAttempt
 {
     public int Id { get; set; }
-    public int RoomId { get; set; }
+    public AttemptKind Kind { get; set; }
+    public int? RoomId { get; set; }
     public ExamRoom? Room { get; set; }
+    public string? QuestionSet { get; set; }
     public string UserId { get; set; } = "";
     public string StudentName { get; set; } = "";
     public DateTime StartedAt { get; set; }
@@ -62,7 +70,8 @@ public class AttemptAnswer
     public int Id { get; set; }
     public int AttemptId { get; set; }
     public ExamAttempt? Attempt { get; set; }
-    public int ExamQuestionId { get; set; }
+    public int? ExamQuestionId { get; set; }
+    public int? QuestionIndex { get; set; }
     public string Value { get; set; } = "";
     public bool? IsCorrect { get; set; }
     public decimal PointsEarned { get; set; }

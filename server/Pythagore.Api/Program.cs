@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Pythagore.Api;
 using Pythagore.BuildingBlocks;
 using Pythagore.Module.Assessment;
+using Pythagore.Module.Challenge;
 using Pythagore.Module.Documents;
 using Pythagore.Module.Identity;
 using Pythagore.Module.QuestionBank;
@@ -71,6 +72,7 @@ builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddDocumentsModule(builder.Configuration);
 builder.Services.AddQuestionBankModule(builder.Configuration);
 builder.Services.AddAssessmentModule(builder.Configuration);
+builder.Services.AddChallengeModule(builder.Configuration);
 builder.Services.AddSingleton<IFileStore, LocalFileStore>();
 
 var app = builder.Build();
@@ -94,6 +96,7 @@ app.MapUserAdminEndpoints();
 app.MapDocumentEndpoints();
 app.MapQuestionEndpoints();
 app.MapAssessmentEndpoints();
+app.MapChallengeEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {

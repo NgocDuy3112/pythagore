@@ -34,7 +34,7 @@ namespace Pythagore.Module.Assessment.Persistence.Migrations
                     b.Property<int>("AttemptId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("ExamQuestionId")
+                    b.Property<int?>("ExamQuestionId")
                         .HasColumnType("integer");
 
                     b.Property<bool?>("IsCorrect")
@@ -42,6 +42,9 @@ namespace Pythagore.Module.Assessment.Persistence.Migrations
 
                     b.Property<decimal>("PointsEarned")
                         .HasColumnType("numeric");
+
+                    b.Property<int?>("QuestionIndex")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -54,6 +57,9 @@ namespace Pythagore.Module.Assessment.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AttemptId", "ExamQuestionId")
+                        .IsUnique();
+
+                    b.HasIndex("AttemptId", "QuestionIndex")
                         .IsUnique();
 
                     b.ToTable("Answers", "assessment");
@@ -73,7 +79,15 @@ namespace Pythagore.Module.Assessment.Persistence.Migrations
                     b.Property<DateTime>("DeadlineAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("RoomId")
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("QuestionSet")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("RoomId")
                         .HasColumnType("integer");
 
                     b.Property<decimal?>("Score")
@@ -210,8 +224,7 @@ namespace Pythagore.Module.Assessment.Persistence.Migrations
                     b.HasOne("Pythagore.Module.Assessment.ExamRoom", "Room")
                         .WithMany("Attempts")
                         .HasForeignKey("RoomId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Room");
                 });

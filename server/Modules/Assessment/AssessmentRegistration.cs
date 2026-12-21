@@ -16,6 +16,7 @@ public static class AssessmentRegistration
             else
                 options.UseNpgsql(connectionString, npg => npg.MigrationsHistoryTable("__migrations", "assessment"));
         });
+        services.AddScoped<IAttemptStatsReader, AttemptStatsReader>();
         services.AddHostedService<AutoSubmitWorker>();
         return services;
     }

@@ -166,12 +166,25 @@ public static class ExamRules
         return list;
     }
 
-    public static bool IsDue(ExamAttempt attempt, ExamRoom room, DateTime now) =>
-        attempt.DeadlineAt <= now || room.ClosesAt <= now;
+    public const int MockDurationMinutes = 90;
+    public const int MockAttemptsPerDayDefault = 2;
 
-    public static bool IsPastCut(ExamAttempt attempt, ExamRoom room, DateTime now) =>
+    public static readonly (string Type, int Quota)[] MockStructure =
+    [
+        ("SingleChoice", 12),
+        ("TrueFalse", 4),
+        ("NumberInput", 6)
+    ];
+
+    public static DateTime VnDayStartUtc(DateTime utcNow) =>
+        utcNow.AddHours(7).Date.AddHours(-7);
+
+    public static bool IsDue(ExamAttempt attempt, ExamRoom? room, DateTime now) =>
+        attempt.DeadlineAt <= now || (room is not null && room.ClosesAt <= now);
+
+    public static bool IsPastCut(ExamAttempt attempt, ExamRoom? room, DateTime now) =>
         attempt.DeadlineAt + TimeSpan.FromSeconds(SubmitGraceSeconds) <= now ||
-        room.ClosesAt + TimeSpan.FromSeconds(SubmitGraceSeconds) <= now;
+        (room is not null && room.ClosesAt + TimeSpan.FromSeconds(SubmitGraceSeconds) <= now);
 
     public static string NewRoomCode()
     {

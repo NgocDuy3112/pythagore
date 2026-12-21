@@ -24,7 +24,7 @@ interface StudentQuestion {
 
 interface AttemptDto {
   attemptId: number
-  roomId: number
+  roomId: number | null
   roomTitle: string
   code: string
   status: string

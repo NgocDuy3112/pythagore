@@ -8,7 +8,7 @@ internal static class ExamGrader
     public static async Task GradeAndSubmitAsync(
         AssessmentDbContext db,
         ExamAttempt attempt,
-        ExamRoom room,
+        AttemptContext context,
         bool autoSubmitted,
         DateTime now,
         CancellationToken cancellationToken = default)
@@ -19,17 +19,16 @@ internal static class ExamGrader
         var answers = await db.Answers
             .Where(a => a.AttemptId == attempt.Id)
             .ToListAsync(cancellationToken);
-        var byQuestion = answers.ToDictionary(a => a.ExamQuestionId);
+        var byKey = AttemptEngine.KeyMap(attempt, answers);
 
         var earned = 0m;
         var max = 0m;
-        foreach (var examQuestion in room.Questions)
+        foreach (var (key, snapshot) in context.Questions)
         {
-            var snapshot = SnapshotJson.Deserialize(examQuestion.Snapshot);
             var questionMax = ExamRules.MaxPoints(snapshot.Type);
             max += questionMax;
 
-            if (!byQuestion.TryGetValue(examQuestion.Id, out var answer))
+            if (!byKey.TryGetValue(key, out var answer))
                 continue;
 
             var (correct, points) = ExamRules.Grade(snapshot, answer.Value);
@@ -49,19 +48,37 @@ internal static class ExamGrader
     public static async Task<int> SweepDueAsync(AssessmentDbContext db, DateTime now, ILogger? logger = null,
         CancellationToken cancellationToken = default)
     {
-        var due = await db.Attempts
-            .Include(a => a.Room!)
-            .ThenInclude(r => r.Questions)
-            .Where(a => a.Status == AttemptStatus.InProgress &&
+        var dueRooms = await db.Attempts
+            .Include(a => a.Room)
+            .ThenInclude(r => r!.Questions)
+            .Where(a => a.Status == AttemptStatus.InProgress && a.RoomId != null &&
                         (a.DeadlineAt <= now || a.Room!.ClosesAt <= now))
             .ToListAsync(cancellationToken);
 
-        foreach (var attempt in due)
+        var dueMocks = await db.Attempts
+            .Where(a => a.Status == AttemptStatus.InProgress && a.RoomId == null &&
+                        a.DeadlineAt <= now)
+            .ToListAsync(cancellationToken);
+
+        var swept = 0;
+        foreach (var attempt in dueRooms)
         {
-            await GradeAndSubmitAsync(db, attempt, attempt.Room!, autoSubmitted: true, now, cancellationToken);
+            await GradeAndSubmitAsync(db, attempt, AttemptEngine.FromRoom(attempt.Room!),
+                autoSubmitted: true, now, cancellationToken);
             logger?.LogInformation("Tự nộp attempt {AttemptId} (room {RoomId}, HS {StudentName})",
                 attempt.Id, attempt.RoomId, attempt.StudentName);
+            swept++;
         }
-        return due.Count;
+
+        foreach (var attempt in dueMocks)
+        {
+            var context = await AttemptEngine.LoadContextAsync(db, attempt, cancellationToken);
+            await GradeAndSubmitAsync(db, attempt, context, autoSubmitted: true, now, cancellationToken);
+            logger?.LogInformation("Tự nộp thi thử {AttemptId} (HS {StudentName})",
+                attempt.Id, attempt.StudentName);
+            swept++;
+        }
+
+        return swept;
     }
 }

@@ -36,7 +36,7 @@ public record StudentQuestionDto(
     string? CorrectText, string? CorrectFlags);
 
 public record StudentAttemptDto(
-    int AttemptId, int RoomId, string RoomTitle, string Code,
+    int AttemptId, int? RoomId, string RoomTitle, string Code,
     string Status, DateTime StartedAt, DateTime DeadlineAt, DateTime? SubmittedAt, bool AutoSubmitted,
     DateTime ServerTime, long RemainingSeconds, bool ResultVisible, decimal? Score,
     int AnsweredCount, int QuestionCount, StudentQuestionDto[] Questions);
@@ -75,6 +75,8 @@ public static class ExamEndpoints
         exams.MapGet("/attempts/{attemptId:int}", GetAttempt);
         exams.MapPut("/attempts/{attemptId:int}/draft", SaveDraft);
         exams.MapPost("/attempts/{attemptId:int}/submit", Submit);
+
+        app.MapMockEndpoints();
 
         return app;
     }
@@ -120,40 +122,36 @@ public static class ExamEndpoints
             _ => (null, null)
         };
 
-    private static async Task<StudentAttemptDto> BuildAttemptDto(
-        AssessmentDbContext db, ExamRoom room, ExamAttempt attempt, bool staff, DateTime now,
+    internal static async Task<StudentAttemptDto> BuildAttemptDto(
+        AssessmentDbContext db, ExamAttempt attempt, AttemptContext context, bool staff, DateTime now,
         CancellationToken cancellationToken)
     {
-        var answers = await db.Answers.AsNoTracking()
-            .Where(a => a.AttemptId == attempt.Id)
-            .ToListAsync(cancellationToken);
-        var answerByQuestion = answers.ToDictionary(a => a.ExamQuestionId);
+        var answers = await AttemptEngine.LoadAnswersAsync(db, attempt.Id, cancellationToken);
+        var answerByKey = AttemptEngine.KeyMap(attempt, answers);
+        var room = context.Room;
 
-        var parsed = room.Questions
-            .OrderBy(q => q.Order)
-            .Select(q => (Exam: q, Data: SnapshotJson.Deserialize(q.Snapshot)))
-            .ToList();
-
-        var seed = ExamRules.ShuffleSeed(room.Id, attempt.UserId);
-        if (room.ShuffleQuestions)
+        var parsed = context.Questions;
+        var seed = ExamRules.ShuffleSeed(room?.Id ?? attempt.Id, attempt.UserId);
+        if (room?.ShuffleQuestions == true)
             parsed = ExamRules.Shuffle(seed, parsed);
 
+        var policy = room?.ShowResultPolicy ?? ShowResultPolicy.Immediate;
         var resultVisible = staff ||
-            (attempt.Status == AttemptStatus.Submitted && room.ShowResultPolicy switch
+            (attempt.Status == AttemptStatus.Submitted && policy switch
             {
-                ShowResultPolicy.Immediate => true,
-                ShowResultPolicy.AfterClose => now >= room.ClosesAt,
-                _ => false
+                ShowResultPolicy.AfterClose => room!.ClosesAt <= now,
+                ShowResultPolicy.Never => false,
+                _ => true
             });
 
         var questions = new List<StudentQuestionDto>(parsed.Count);
-        foreach (var (exam, data) in parsed)
+        foreach (var (key, data) in parsed)
         {
             var options = data.Options.OrderBy(o => o.Order).ToList();
-            if (data.Type == "SingleChoice" && room.ShuffleOptions)
+            if (data.Type == "SingleChoice" && room?.ShuffleOptions == true)
                 options = ExamRules.Shuffle(seed, options);
 
-            answerByQuestion.TryGetValue(exam.Id, out var answer);
+            answerByKey.TryGetValue(key, out var answer);
             var value = answer?.Value;
 
             bool? isCorrect = null;
@@ -168,7 +166,7 @@ public static class ExamEndpoints
             }
 
             questions.Add(new StudentQuestionDto(
-                exam.Id,
+                key,
                 data.Type,
                 data.Statement,
                 data.Type == "NumberInput"
@@ -184,9 +182,9 @@ public static class ExamEndpoints
 
         return new StudentAttemptDto(
             attempt.Id,
-            room.Id,
-            room.Title,
-            room.Code,
+            room?.Id,
+            room?.Title ?? AttemptEngine.MockTitle,
+            room?.Code ?? "",
             attempt.Status.ToString(),
             attempt.StartedAt,
             attempt.DeadlineAt,
@@ -210,7 +208,7 @@ public static class ExamEndpoints
         if (!admin)
             roomsQuery = roomsQuery.Where(r => r.CreatedBy == userId);
         var rooms = await roomsQuery.OrderByDescending(r => r.CreatedAt).ToListAsync(ct);
-        var roomIds = rooms.Select(r => r.Id).ToArray();
+        var roomIds = rooms.Select(r => (int?)r.Id).ToArray();
 
         var questionCounts = await db.ExamQuestions.AsNoTracking()
             .Where(q => roomIds.Contains(q.RoomId))
@@ -218,7 +216,7 @@ public static class ExamEndpoints
             .Select(g => new { g.Key, Count = g.Count() })
             .ToListAsync(ct);
         var attemptCounts = await db.Attempts.AsNoTracking()
-            .Where(a => roomIds.Contains(a.RoomId))
+            .Where(a => a.RoomId != null && roomIds.Contains(a.RoomId))
             .GroupBy(a => a.RoomId)
             .Select(g => new { g.Key, Count = g.Count() })
             .ToListAsync(ct);
@@ -414,7 +412,8 @@ public static class ExamEndpoints
             .ToListAsync(ct);
         foreach (var attempt in openAttempts)
         {
-            await ExamGrader.GradeAndSubmitAsync(db, attempt, attempt.Room!, autoSubmitted: true, now, ct);
+            await ExamGrader.GradeAndSubmitAsync(db, attempt, AttemptEngine.FromRoom(attempt.Room!),
+                autoSubmitted: true, now, ct);
         }
 
         var attemptCount = await db.Attempts.AsNoTracking().CountAsync(a => a.RoomId == id, ct);
@@ -480,7 +479,7 @@ public static class ExamEndpoints
         if (attempt is null)
             return Results.NotFound();
 
-        var dto = await BuildAttemptDto(db, room, attempt, staff: true, DateTime.UtcNow, ct);
+        var dto = await BuildAttemptDto(db, attempt, AttemptEngine.FromRoom(room), staff: true, DateTime.UtcNow, ct);
         return Results.Ok(dto);
     }
 
@@ -535,6 +534,7 @@ public static class ExamEndpoints
 
             attempt = new ExamAttempt
             {
+                Kind = AttemptKind.Room,
                 RoomId = room.Id,
                 UserId = userId,
                 StudentName = DisplayName(http),
@@ -545,12 +545,14 @@ public static class ExamEndpoints
             db.Attempts.Add(attempt);
             await db.SaveChangesAsync(ct);
         }
-        else if (attempt.Status == AttemptStatus.InProgress && ExamRules.IsDue(attempt, room, now))
+
+        var context = AttemptEngine.FromRoom(room);
+        if (attempt.Status == AttemptStatus.InProgress && ExamRules.IsDue(attempt, room, now))
         {
-            await ExamGrader.GradeAndSubmitAsync(db, attempt, room, autoSubmitted: true, now, ct);
+            await ExamGrader.GradeAndSubmitAsync(db, attempt, context, autoSubmitted: true, now, ct);
         }
 
-        var dto = await BuildAttemptDto(db, room, attempt, IsStaff(http), now, ct);
+        var dto = await BuildAttemptDto(db, attempt, context, IsStaff(http), now, ct);
         return Results.Ok(dto);
     }
 
@@ -558,19 +560,17 @@ public static class ExamEndpoints
     {
         var now = DateTime.UtcNow;
         var attempt = await db.Attempts
-            .Include(a => a.Room!)
-            .ThenInclude(r => r.Questions)
             .FirstOrDefaultAsync(a => a.Id == attemptId, ct);
         if (attempt is null)
             return Results.NotFound();
         if (attempt.UserId != UserId(http) && !IsStaff(http))
             return Results.Forbid();
 
-        var room = attempt.Room!;
-        if (attempt.Status == AttemptStatus.InProgress && ExamRules.IsDue(attempt, room, now))
-            await ExamGrader.GradeAndSubmitAsync(db, attempt, room, autoSubmitted: true, now, ct);
+        var context = await AttemptEngine.LoadContextAsync(db, attempt, ct);
+        if (attempt.Status == AttemptStatus.InProgress && ExamRules.IsDue(attempt, context.Room, now))
+            await ExamGrader.GradeAndSubmitAsync(db, attempt, context, autoSubmitted: true, now, ct);
 
-        var dto = await BuildAttemptDto(db, room, attempt, IsStaff(http), now, ct);
+        var dto = await BuildAttemptDto(db, attempt, context, IsStaff(http), now, ct);
         return Results.Ok(dto);
     }
 
@@ -579,8 +579,6 @@ public static class ExamEndpoints
     {
         var now = DateTime.UtcNow;
         var attempt = await db.Attempts
-            .Include(a => a.Room!)
-            .ThenInclude(r => r.Questions)
             .FirstOrDefaultAsync(a => a.Id == attemptId, ct);
         if (attempt is null)
             return Results.NotFound();
@@ -588,17 +586,18 @@ public static class ExamEndpoints
             return Results.Forbid();
         if (attempt.Status != AttemptStatus.InProgress)
             return Results.Conflict(new { error = "Bài đã nộp — không thể sửa đáp án" });
-        if (ExamRules.IsPastCut(attempt, attempt.Room!, now))
+
+        var context = await AttemptEngine.LoadContextAsync(db, attempt, ct);
+        if (ExamRules.IsPastCut(attempt, context.Room, now))
             return Results.Conflict(new { error = "Đã hết thời gian làm bài" });
 
-        var snapshotByExamQuestion = attempt.Room!.Questions
-            .ToDictionary(q => q.Id, q => SnapshotJson.Deserialize(q.Snapshot));
+        var snapshotByKey = context.Questions.ToDictionary(x => x.Key, x => x.Data);
 
         var incoming = new Dictionary<int, string>();
         foreach (var answer in body.Answers ?? [])
         {
-            if (!snapshotByExamQuestion.TryGetValue(answer.ExamQuestionId, out var snapshot))
-                return Bad("Câu hỏi không thuộc phòng thi");
+            if (!snapshotByKey.TryGetValue(answer.ExamQuestionId, out var snapshot))
+                return Bad("Câu hỏi không thuộc bài làm");
             var value = answer.Value ?? "";
             if (value.Length > 0)
             {
@@ -609,33 +608,35 @@ public static class ExamEndpoints
             incoming[answer.ExamQuestionId] = value;
         }
 
-        var existing = await db.Answers
+        var existingList = await db.Answers
             .Where(a => a.AttemptId == attempt.Id)
-            .ToDictionaryAsync(a => a.ExamQuestionId, ct);
+            .ToListAsync(ct);
+        var existing = AttemptEngine.KeyMap(attempt, existingList);
 
-        foreach (var (examQuestionId, value) in incoming)
+        foreach (var (key, value) in incoming)
         {
             if (value.Length == 0)
             {
-                if (existing.TryGetValue(examQuestionId, out var cleared))
+                if (existing.TryGetValue(key, out var cleared))
                     db.Answers.Remove(cleared);
                 continue;
             }
 
-            if (existing.TryGetValue(examQuestionId, out var stored))
+            if (existing.TryGetValue(key, out var stored))
             {
                 stored.Value = value;
                 stored.UpdatedAt = now;
             }
             else
             {
-                db.Answers.Add(new AttemptAnswer
+                var created = new AttemptAnswer
                 {
                     AttemptId = attempt.Id,
-                    ExamQuestionId = examQuestionId,
                     Value = value,
                     UpdatedAt = now
-                });
+                };
+                AttemptEngine.SetKey(created, attempt, key);
+                db.Answers.Add(created);
             }
         }
 
@@ -647,8 +648,6 @@ public static class ExamEndpoints
     {
         var now = DateTime.UtcNow;
         var attempt = await db.Attempts
-            .Include(a => a.Room!)
-            .ThenInclude(r => r.Questions)
             .FirstOrDefaultAsync(a => a.Id == attemptId, ct);
         if (attempt is null)
             return Results.NotFound();
@@ -657,11 +656,11 @@ public static class ExamEndpoints
         if (attempt.Status == AttemptStatus.Submitted)
             return Results.Conflict(new { error = "Bài đã nộp" });
 
-        var room = attempt.Room!;
-        var auto = ExamRules.IsPastCut(attempt, room, now);
-        await ExamGrader.GradeAndSubmitAsync(db, attempt, room, auto, now, ct);
+        var context = await AttemptEngine.LoadContextAsync(db, attempt, ct);
+        var auto = ExamRules.IsPastCut(attempt, context.Room, now);
+        await ExamGrader.GradeAndSubmitAsync(db, attempt, context, auto, now, ct);
 
-        var dto = await BuildAttemptDto(db, room, attempt, IsStaff(http), now, ct);
+        var dto = await BuildAttemptDto(db, attempt, context, IsStaff(http), now, ct);
         return Results.Ok(dto);
     }
 }

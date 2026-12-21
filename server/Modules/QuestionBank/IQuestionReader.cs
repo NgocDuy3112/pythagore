@@ -14,4 +14,12 @@ public interface IQuestionReader
 {
     Task<IReadOnlyList<QuestionSnapshotData>> GetSnapshotsForStaffAsync(
         string userId, IReadOnlyCollection<int> questionIds, CancellationToken cancellationToken = default);
+
+    Task<Dictionary<string, int>> GetPublicCountsAsync(CancellationToken cancellationToken = default);
+
+    Task<List<QuestionSnapshotData>> GetPublicSnapshotsAsync(
+        string type, CancellationToken cancellationToken = default);
+
+    Task<Dictionary<int, QuestionDomain>> GetDomainsAsync(
+        IEnumerable<int> questionIds, CancellationToken cancellationToken = default);
 }

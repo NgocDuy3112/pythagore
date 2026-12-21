@@ -9,6 +9,7 @@ import { ExamsPage } from './pages/ExamsPage'
 import { ExamCreatePage } from './pages/ExamCreatePage'
 import { ExamTakePage } from './pages/ExamTakePage'
 import { ExamResultsPage } from './pages/ExamResultsPage'
+import { ProgressPage } from './pages/ProgressPage'
 import { LoginPage } from './pages/LoginPage'
 import { AuthCallbackPage } from './pages/AuthCallbackPage'
 
@@ -37,6 +38,14 @@ export default function App() {
           }
         />
         <Route path="/exams/take/:id" element={<ExamTakePage />} />
+        <Route
+          path="/progress"
+          element={
+            <ProtectedRoute roles={['Student']}>
+              <ProgressPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/exams/:id/results"
           element={

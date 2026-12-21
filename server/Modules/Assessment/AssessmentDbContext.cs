@@ -41,6 +41,8 @@ public class AssessmentDbContext(DbContextOptions<AssessmentDbContext> options)
         {
             entity.Property(x => x.StudentName).HasMaxLength(200);
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            entity.Property(x => x.Kind).HasConversion<string>().HasMaxLength(16);
+            entity.Property(x => x.QuestionSet).HasColumnType("jsonb");
             entity.HasIndex(x => new { x.RoomId, x.UserId }).IsUnique();
             entity.HasMany(x => x.Answers)
                 .WithOne(a => a.Attempt)
@@ -52,6 +54,7 @@ public class AssessmentDbContext(DbContextOptions<AssessmentDbContext> options)
         {
             entity.Property(x => x.Value).HasMaxLength(512);
             entity.HasIndex(x => new { x.AttemptId, x.ExamQuestionId }).IsUnique();
+            entity.HasIndex(x => new { x.AttemptId, x.QuestionIndex }).IsUnique();
         });
     }
 }
